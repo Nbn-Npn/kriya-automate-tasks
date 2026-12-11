@@ -48,6 +48,7 @@ class SystemEventReceiver : BroadcastReceiver() {
                 }
                 onSystemEvent?.invoke(action, payload)
                 AutomationForegroundService.onTriggerDispatched?.invoke(TRIGGER_TIME_EXACT, payload)
+                AutomationForegroundService.onTriggerDispatched?.invoke(TRIGGER_TIME_WINDOW, payload)
             }
         }
     }
@@ -71,6 +72,7 @@ class SystemEventReceiver : BroadcastReceiver() {
         private const val TRIGGER_PACKAGE_REPLACED = "trg_package_replaced"
         private const val TRIGGER_LOCALE_EVENT = "plg_locale_event"
         private const val TRIGGER_TIME_EXACT = "trg_time_exact"
+        private const val TRIGGER_TIME_WINDOW = "trg_time_window"
 
         @Volatile
         var onSystemEvent: ((action: String, payload: Map<String, String>) -> Unit)? = null

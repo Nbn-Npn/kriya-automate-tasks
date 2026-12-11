@@ -1390,11 +1390,13 @@ private fun credentialFieldsForPlugin(pluginId: String): List<PluginCredentialFi
         PluginCredentialFieldSpec("chatId", "Default Chat / Channel ID", "@mychannel or 123456789"),
     )
     "conn_github" -> listOf(
-        PluginCredentialFieldSpec("token", "Personal Access Token", "ghp_..."),
+        PluginCredentialFieldSpec("clientId", "OAuth Client ID (optional)", "Iv1...."),
+        PluginCredentialFieldSpec("token", "Personal / OAuth Access Token", "ghp_..."),
         PluginCredentialFieldSpec("repository", "Default Repository", "owner/repo"),
     )
     "conn_notion" -> listOf(
-        PluginCredentialFieldSpec("token", "Integration Token", "secret_..."),
+        PluginCredentialFieldSpec("clientId", "OAuth Client ID (optional)", "Notion OAuth client ID"),
+        PluginCredentialFieldSpec("token", "Integration / OAuth Token", "secret_..."),
         PluginCredentialFieldSpec("databaseId", "Default Database / Page ID", "32-char Notion ID"),
     )
     "conn_home_assistant" -> listOf(
@@ -1402,7 +1404,21 @@ private fun credentialFieldsForPlugin(pluginId: String): List<PluginCredentialFi
         PluginCredentialFieldSpec("token", "Long-Lived Access Token", "eyJhbGciOi..."),
     )
     "conn_gmail" -> listOf(
+        PluginCredentialFieldSpec("clientId", "Google OAuth Client ID", "12345.apps.googleusercontent.com"),
+        PluginCredentialFieldSpec("accessToken", "OAuth2 Access Token", "ya29...."),
         PluginCredentialFieldSpec("to", "Default Recipient Email", "you@gmail.com"),
+    )
+    "conn_gdrive" -> listOf(
+        PluginCredentialFieldSpec("clientId", "Google OAuth Client ID", "12345.apps.googleusercontent.com"),
+        PluginCredentialFieldSpec("accessToken", "OAuth2 Access Token", "ya29...."),
+    )
+    "conn_gcal" -> listOf(
+        PluginCredentialFieldSpec("clientId", "Google OAuth Client ID", "12345.apps.googleusercontent.com"),
+        PluginCredentialFieldSpec("accessToken", "OAuth2 Access Token", "ya29...."),
+    )
+    "conn_spotify" -> listOf(
+        PluginCredentialFieldSpec("clientId", "Spotify OAuth Client ID", "32-char Spotify Client ID"),
+        PluginCredentialFieldSpec("accessToken", "OAuth2 Access Token", "BQA..."),
     )
     else -> emptyList()
 }
@@ -1530,6 +1546,31 @@ private fun PluginAccountSetupDialog(
                                 )
                             },
                         )
+                    }
+                    if (com.automatetasks.app.core.auth.OAuth2ConnectorManager.supportsOAuth(plugin.id)) {
+                        OutlinedButton(
+                            onClick = {
+                                val cid = draftValues["clientId"].orEmpty().trim()
+                                if (cid.isEmpty()) {
+                                    android.widget.Toast.makeText(
+                                        context,
+                                        "Enter OAuth Client ID first (redirect: kriya://oauth)",
+                                        android.widget.Toast.LENGTH_SHORT,
+                                    ).show()
+                                } else {
+                                    onSave(draftValues.toMap())
+                                    com.automatetasks.app.core.auth.OAuth2ConnectorManager.launchBrowserSignIn(
+                                        context = context,
+                                        connectorId = plugin.id,
+                                        clientId = cid,
+                                    )
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
+                        ) {
+                            Text("Sign in with Browser (OAuth2)")
+                        }
                     }
                 }
 

@@ -10,10 +10,12 @@ import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.automatetasks.app.core.model.AutomationRuleAST
 import com.automatetasks.app.core.model.PrivilegeLevel
 import com.automatetasks.app.core.registry.BlockRegistry
+import com.automatetasks.app.runtime.service.KriyaNotificationListenerService
 import com.automatetasks.app.runtime.service.OptInAccessibilityService
 
 enum class AppPermissionKind {
@@ -23,6 +25,7 @@ enum class AppPermissionKind {
     DND_POLICY_ACCESS,
     OVERLAY_WINDOW,
     EXACT_ALARMS,
+    NOTIFICATION_LISTENER,
     ACCESSIBILITY,
 }
 
@@ -44,11 +47,13 @@ object AppPermissionManager {
         cameraMicStatus(context),
         calendarStatus(context),
         phoneStateStatus(context),
+        smsStatus(context),
         batteryOptimizationStatus(context),
         dndPolicyStatus(context),
         writeSettingsStatus(context),
         overlayWindowStatus(context),
         exactAlarmsStatus(context),
+        notificationListenerStatus(context),
         accessibilityStatus(),
     )
 
@@ -111,6 +116,19 @@ object AppPermissionManager {
             if (lower.contains("overlay") || lower.contains("dialog") || lower.contains("prompt") || lower.contains("scene")) {
                 neededIds.add("overlay")
             }
+            if (lower.contains("notification_posted") ||
+                lower.contains("instagram_dm") ||
+                lower.contains("gmail_received") ||
+                lower.contains("whatsapp_message") ||
+                lower.contains("slack_mention") ||
+                lower.contains("discord_server_ping") ||
+                lower.contains("telegram_channel")
+            ) {
+                neededIds.add("notification_listener")
+            }
+            if (lower.contains("sms")) {
+                neededIds.add("sms")
+            }
             if (def?.requiredPrivilege == PrivilegeLevel.ACCESSIBILITY_SERVICE ||
                 lower.contains("ui_interact") ||
                 lower.contains("inspect_layout") ||
@@ -155,6 +173,8 @@ object AppPermissionManager {
             } else {
                 Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkgUri)
             }
+
+            AppPermissionKind.NOTIFICATION_LISTENER -> Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
 
             AppPermissionKind.ACCESSIBILITY -> Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
 
@@ -225,6 +245,21 @@ object AppPermissionManager {
             title = "Bluetooth Devices",
             description = "Detect Bluetooth connections and toggle Bluetooth hardware",
             granted = perms.isEmpty() || hasAllPermissions(context, perms),
+            kind = AppPermissionKind.RUNTIME_GROUP,
+            manifestPermissions = perms,
+        )
+    }
+
+    private fun smsStatus(context: Context): AppPermissionStatus {
+        val perms = listOf(
+            Manifest.permission.RECEIVE_SMS,
+            Manifest.permission.SEND_SMS,
+        )
+        return AppPermissionStatus(
+            id = "sms",
+            title = "SMS Messaging",
+            description = "Receive SMS triggers and send automated text messages",
+            granted = hasAllPermissions(context, perms),
             kind = AppPermissionKind.RUNTIME_GROUP,
             manifestPermissions = perms,
         )
@@ -331,6 +366,18 @@ object AppPermissionManager {
             description = "Fires time-based automations at the exact configured minute",
             granted = granted,
             kind = AppPermissionKind.EXACT_ALARMS,
+        )
+    }
+
+    private fun notificationListenerStatus(context: Context): AppPermissionStatus {
+        val enabled = KriyaNotificationListenerService.isRunning.value ||
+            NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
+        return AppPermissionStatus(
+            id = "notification_listener",
+            title = "Notification Access",
+            description = "Triggers flows from incoming Instagram, Gmail, WhatsApp, Slack, or Discord notifications",
+            granted = enabled,
+            kind = AppPermissionKind.NOTIFICATION_LISTENER,
         )
     }
 

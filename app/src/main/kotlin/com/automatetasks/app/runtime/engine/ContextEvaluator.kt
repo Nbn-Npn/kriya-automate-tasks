@@ -5,7 +5,12 @@ import com.automatetasks.app.core.model.ConstraintSpec
 import com.automatetasks.app.core.model.LogicOperator
 import com.automatetasks.app.core.model.PowerTier
 import com.automatetasks.app.core.variable.ScopedVariableEngine
+import java.io.File
 import java.util.Calendar
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.sqrt
 
 data class EvaluationReport(
     val passed: Boolean,
@@ -15,6 +20,7 @@ data class EvaluationReport(
 
 class ContextEvaluator(
     private val variableEngine: ScopedVariableEngine,
+    private val liveSystemProbe: ((String) -> String?)? = null,
 ) {
 
     fun evaluate(
@@ -81,10 +87,14 @@ class ContextEvaluator(
         val params = constraint.parameters
         return when (constraint.blockTypeKey) {
             "cnd_time_window" -> evaluateTimeWindow(params, ruleId)
+            "cnd_day_of_week" -> evaluateDayOfWeek(params, ruleId)
+            "cnd_dir_non_empty" -> evaluateDirectoryNonEmpty(params, ruleId)
             "cnd_battery_above" -> evaluateBatteryThreshold(params, ruleId, requireAbove = true)
             "cnd_battery_below" -> evaluateBatteryThreshold(params, ruleId, requireAbove = false)
             "cnd_charging" -> evaluateChargingState(params, ruleId)
             "cnd_wifi_connected", "cnd_wifi_ssid_exact" -> evaluateWifiSsid(params, ruleId)
+            "cnd_geofence_inside" -> evaluateGeofence(params, ruleId)
+            "cnd_screen_on" -> evaluateScreenOn(params, ruleId)
             "cnd_app_foreground" -> evaluateForegroundPackage(params, ruleId)
             "flw_if_condition" -> evaluateExpressionParam(params, ruleId)
             else -> {
@@ -103,7 +113,9 @@ class ContextEvaluator(
 
     private fun evaluateTimeWindow(params: Map<String, String>, ruleId: String?): Boolean {
         val startHour = resolveParam(params, "startHour", "start_hour", ruleId)?.toIntOrNull()
+            ?: resolveParam(params, "start", "startTime", ruleId)?.substringBefore(':')?.trim()?.toIntOrNull()
         val endHour = resolveParam(params, "endHour", "end_hour", ruleId)?.toIntOrNull()
+            ?: resolveParam(params, "end", "endTime", ruleId)?.substringBefore(':')?.trim()?.toIntOrNull()
         if (startHour == null || endHour == null) return false
 
         val normalizedStart = startHour.coerceIn(0, 23)
@@ -117,6 +129,91 @@ class ContextEvaluator(
             // Handles overnight windows such as startHour=22, endHour=6.
             currentHour >= normalizedStart || currentHour <= normalizedEnd
         }
+    }
+
+    private fun evaluateDayOfWeek(params: Map<String, String>, ruleId: String?): Boolean {
+        val daysRaw = resolveParam(params, "days", "dayOfWeek", ruleId)?.trim().orEmpty()
+        if (daysRaw.isEmpty()) return true
+        val dayIndex = resolveParam(params, "currentDay", "day", ruleId)?.toIntOrNull()
+            ?: when (Calendar.getInstance().get(Calendar.DAY_OF_WEEK)) {
+                Calendar.MONDAY -> 1
+                Calendar.TUESDAY -> 2
+                Calendar.WEDNESDAY -> 3
+                Calendar.THURSDAY -> 4
+                Calendar.FRIDAY -> 5
+                Calendar.SATURDAY -> 6
+                Calendar.SUNDAY -> 7
+                else -> 1
+            }
+        val allowed = parseDaySet(daysRaw)
+        return allowed.isEmpty() || dayIndex in allowed
+    }
+
+    private fun parseDaySet(raw: String): Set<Int> {
+        val map = mapOf(
+            "MON" to 1, "TUE" to 2, "WED" to 3, "THU" to 4, "FRI" to 5, "SAT" to 6, "SUN" to 7,
+        )
+        val out = HashSet<Int>()
+        for (token in raw.uppercase().split(',', ';', ' ').map { it.trim() }.filter { it.isNotEmpty() }) {
+            if ('-' in token) {
+                val parts = token.split('-', limit = 2)
+                val start = map[parts[0].take(3)] ?: parts[0].toIntOrNull()
+                val end = map[parts[1].take(3)] ?: parts[1].toIntOrNull()
+                if (start != null && end != null) {
+                    if (start <= end) {
+                        for (d in start..end) out += d
+                    } else {
+                        for (d in start..7) out += d
+                        for (d in 1..end) out += d
+                    }
+                }
+            } else {
+                (map[token.take(3)] ?: token.toIntOrNull())?.let { out += it }
+            }
+        }
+        return out
+    }
+
+    private fun evaluateDirectoryNonEmpty(params: Map<String, String>, ruleId: String?): Boolean {
+        val path = resolveParam(params, "path", "dir", ruleId)?.trim().orEmpty()
+        if (path.isEmpty()) return false
+        val dir = File(path)
+        return dir.isDirectory && (dir.listFiles()?.isNotEmpty() == true)
+    }
+
+    private fun evaluateGeofence(params: Map<String, String>, ruleId: String?): Boolean {
+        val targetLat = resolveParam(params, "latitude", "lat", ruleId)?.toDoubleOrNull() ?: return false
+        val targetLon = resolveParam(params, "longitude", "lon", ruleId)?.toDoubleOrNull()
+            ?: resolveParam(params, "lng", "targetLon", ruleId)?.toDoubleOrNull()
+            ?: return false
+        val radiusMeters = resolveParam(params, "radiusMeters", "radius", ruleId)?.toDoubleOrNull()
+            ?.coerceAtLeast(1.0)
+            ?: 150.0
+
+        val explicitLat = resolveParam(params, "currentLat", "deviceLat", ruleId)?.toDoubleOrNull()
+        val explicitLon = resolveParam(params, "currentLon", "deviceLon", ruleId)?.toDoubleOrNull()
+        val (curLat, curLon) = if (explicitLat != null && explicitLon != null) {
+            explicitLat to explicitLon
+        } else {
+            val rawLoc = getSystemString("sys.location", ruleId)?.trim().orEmpty()
+            val parts = rawLoc.split(',')
+            val lat = parts.getOrNull(0)?.trim()?.toDoubleOrNull() ?: return false
+            val lon = parts.getOrNull(1)?.trim()?.toDoubleOrNull() ?: return false
+            lat to lon
+        }
+
+        return haversineMeters(curLat, curLon, targetLat, targetLon) <= radiusMeters
+    }
+
+    private fun haversineMeters(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
+        val earthRadiusMeters = 6_371_000.0
+        val dLat = Math.toRadians(lat2 - lat1)
+        val dLon = Math.toRadians(lon2 - lon1)
+        val a = sin(dLat / 2) * sin(dLat / 2) +
+            cos(Math.toRadians(lat1)) * cos(Math.toRadians(lat2)) *
+            sin(dLon / 2) * sin(dLon / 2)
+        val c = 2 * atan2(sqrt(a), sqrt(1 - a))
+        return earthRadiusMeters * c
     }
 
     private fun evaluateBatteryThreshold(
@@ -248,8 +345,18 @@ class ContextEvaluator(
         return interpolated.ifEmpty { null }
     }
 
+    private fun evaluateScreenOn(params: Map<String, String>, ruleId: String?): Boolean {
+        val expected = resolveParam(params, "expected", "screenOn", ruleId)
+            ?.let(::parseBooleanFlag)
+            ?: true
+        val actualRaw = getSystemString("sys.screen_on", ruleId) ?: return false
+        val actual = parseBooleanFlag(actualRaw) ?: return false
+        return actual == expected
+    }
+
     private fun getSystemString(key: String, ruleId: String?): String? =
         variableEngine.getVariable(key, ruleId)?.value?.toString()
+            ?: liveSystemProbe?.invoke(key)
 
     private fun parseBooleanFlag(raw: String): Boolean? = when (raw.trim().lowercase()) {
         "true", "1", "yes", "on" -> true

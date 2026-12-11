@@ -1,6 +1,7 @@
 package com.automatetasks.app.runtime.engine
 
 import android.Manifest
+import android.accessibilityservice.AccessibilityService
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.ClipData
@@ -12,6 +13,7 @@ import android.content.pm.PackageManager
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.media.AudioManager
+import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Build
 import android.os.VibrationEffect
@@ -19,6 +21,8 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import android.provider.CalendarContract
 import android.provider.Settings
+import android.telephony.SmsManager
+import android.util.Base64
 import android.view.KeyEvent
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
@@ -27,6 +31,7 @@ import com.automatetasks.app.R
 import com.automatetasks.app.core.model.AstParameterKeys
 import com.automatetasks.app.core.model.DagNode
 import com.automatetasks.app.runtime.privilege.PrivilegeManager
+import com.automatetasks.app.runtime.service.OptInAccessibilityService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -35,6 +40,10 @@ import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import java.security.MessageDigest
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import java.util.TimeZone
 
 class AndroidActionExecutor(
@@ -149,6 +158,17 @@ class AndroidActionExecutor(
                 "notified"
             }
 
+            key == "act_dialog_confirm" -> {
+                val title = params["title"]?.ifBlank { null } ?: "Confirm Automation"
+                val body = params["body"] ?: params["text"] ?: params["message"] ?: "Proceed with this flow step?"
+                val confirmed = InFlowDialogBus.requestConfirm(title = title, body = body)
+                if (confirmed) {
+                    "confirmed"
+                } else {
+                    throw IllegalStateException("Confirmation cancelled")
+                }
+            }
+
             key == "act_toast_flash" -> {
                 val msg = params["text"] ?: params["message"] ?: params["title"] ?: "Kriya action triggered"
                 withContext(Dispatchers.Main) {
@@ -230,9 +250,279 @@ class AndroidActionExecutor(
                 }
             }
 
-            key == "act_media_control" || key == "act_audio_play" -> {
+            key == "act_media_control" || key == "act_audio_play" || key == "act_media_play_pause" -> {
                 dispatchMediaKey(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
                 "media_toggled"
+            }
+
+            key == "act_media_next" -> {
+                dispatchMediaKey(KeyEvent.KEYCODE_MEDIA_NEXT)
+                "media_next"
+            }
+
+            key == "act_media_prev" -> {
+                dispatchMediaKey(KeyEvent.KEYCODE_MEDIA_PREVIOUS)
+                "media_prev"
+            }
+
+            key == "act_ui_click_text" -> {
+                val text = params["text"].orEmpty()
+                if (OptInAccessibilityService.clickNodeByText(text)) "clicked_text:$text" else "not_found:$text"
+            }
+
+            key == "act_ui_click_id" -> {
+                val viewId = params["viewId"].orEmpty()
+                if (OptInAccessibilityService.clickNodeByViewId(viewId)) "clicked_id:$viewId" else "not_found:$viewId"
+            }
+
+            key == "act_ui_input_text" -> {
+                val text = params["text"].orEmpty()
+                val viewId = params["viewId"]
+                val targetText = params["targetText"]
+                if (OptInAccessibilityService.inputText(text, viewId, targetText)) "input_set" else "input_failed"
+            }
+
+            key == "act_ui_scroll" -> {
+                val direction = params["direction"] ?: params["text"] ?: "down"
+                if (OptInAccessibilityService.scrollContainer(direction)) "scrolled:$direction" else "scroll_failed"
+            }
+
+            key == "act_ui_swipe" -> {
+                val startX = params["startX"]?.toFloatOrNull() ?: 540f
+                val startY = params["startY"]?.toFloatOrNull() ?: 1500f
+                val endX = params["endX"]?.toFloatOrNull() ?: 540f
+                val endY = params["endY"]?.toFloatOrNull() ?: 500f
+                val durationMs = params["durationMs"]?.toLongOrNull() ?: 320L
+                if (OptInAccessibilityService.performSwipeGesture(startX, startY, endX, endY, durationMs)) {
+                    "swiped"
+                } else {
+                    "swipe_failed"
+                }
+            }
+
+            key == "act_ui_interact" -> {
+                val viewId = params["viewId"].orEmpty()
+                val text = params["text"].orEmpty()
+                val action = params["action"].orEmpty().lowercase()
+                val ok = when {
+                    action == "scroll" -> OptInAccessibilityService.scrollContainer(params["direction"] ?: "down")
+                    action == "swipe" -> OptInAccessibilityService.performSwipeGesture(
+                        params["startX"]?.toFloatOrNull() ?: 540f,
+                        params["startY"]?.toFloatOrNull() ?: 1500f,
+                        params["endX"]?.toFloatOrNull() ?: 540f,
+                        params["endY"]?.toFloatOrNull() ?: 500f,
+                    )
+                    viewId.isNotBlank() -> OptInAccessibilityService.clickNodeByViewId(viewId)
+                    text.isNotBlank() -> OptInAccessibilityService.clickNodeByText(text)
+                    else -> false
+                }
+                if (ok) "ui_interacted" else "ui_interact_failed"
+            }
+
+            key == "act_inspect_layout" -> {
+                OptInAccessibilityService.inspectLayoutSummary()
+            }
+
+            key == "act_expand_notifications" -> {
+                if (OptInAccessibilityService.performGlobalUiAction(AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS)) {
+                    "notifications_expanded"
+                } else {
+                    "accessibility_inactive"
+                }
+            }
+
+            key == "act_lock_screen" -> {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
+                    OptInAccessibilityService.performGlobalUiAction(AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN)
+                ) {
+                    "screen_locked"
+                } else {
+                    "lock_unavailable"
+                }
+            }
+
+            key == "act_screenshot_take" -> {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
+                    OptInAccessibilityService.performGlobalUiAction(AccessibilityService.GLOBAL_ACTION_TAKE_SCREENSHOT)
+                ) {
+                    "screenshot_taken"
+                } else {
+                    "screenshot_unavailable"
+                }
+            }
+
+            key == "act_shell_command" -> {
+                val command = params["command"] ?: params["cmd"] ?: ""
+                if (command.isBlank()) {
+                    null
+                } else {
+                    val result = withContext(Dispatchers.IO) { privilegeManager.executeCommand(command) }
+                    if (result.success) {
+                        result.stdout.ifBlank { "ok" }
+                    } else {
+                        throw IllegalStateException("Shell exit ${result.exitCode}: ${result.stderr.take(200)}")
+                    }
+                }
+            }
+
+            key == "act_kill_app" -> {
+                val pkg = params[AstParameterKeys.PACKAGE_NAME].orEmpty()
+                if (pkg.isBlank()) {
+                    null
+                } else {
+                    val result = withContext(Dispatchers.IO) { privilegeManager.executeCommand("am force-stop $pkg") }
+                    if (result.success) "killed:$pkg" else "kill_failed:$pkg"
+                }
+            }
+
+            key == "act_json_extract" -> {
+                val rawJson = params["json"] ?: params["input"] ?: params["source"] ?: "{}"
+                val path = params["path"] ?: params["jsonPath"] ?: params["key"] ?: ""
+                extractJsonPath(rawJson, path)
+            }
+
+            key == "act_ocr_screen" -> {
+                val rawText = OptInAccessibilityService.extractVisibleScreenText()
+                if (rawText.isBlank()) {
+                    ""
+                } else {
+                    val pattern = params["pattern"] ?: params["query"]
+                    if (pattern.isNullOrBlank()) {
+                        rawText
+                    } else {
+                        val regex = runCatching { Regex(pattern, RegexOption.IGNORE_CASE) }.getOrNull()
+                        rawText.lineSequence()
+                            .filter { line -> regex?.containsMatchIn(line) ?: line.contains(pattern, ignoreCase = true) }
+                            .joinToString("\n")
+                    }
+                }
+            }
+
+            key == "act_sms_send" -> {
+                val recipient = params["recipient"] ?: params["phone"] ?: params["to"] ?: ""
+                val message = params["message"] ?: params["text"] ?: params["body"] ?: ""
+                if (recipient.isBlank() || message.isBlank()) {
+                    null
+                } else {
+                    sendSmsOrFallback(recipient, message)
+                }
+            }
+
+            key == "act_file_copy" -> {
+                val srcPath = params["source"] ?: params["src"] ?: ""
+                val dstPath = params["dest"] ?: params["destination"] ?: ""
+                if (srcPath.isBlank() || dstPath.isBlank()) {
+                    null
+                } else {
+                    withContext(Dispatchers.IO) {
+                        val src = resolveLocalFile(srcPath)
+                        val dst = resolveLocalFile(dstPath)
+                        if (!src.exists()) {
+                            "missing:$srcPath"
+                        } else {
+                            if (src.isDirectory) {
+                                src.copyRecursively(dst, overwrite = true)
+                            } else {
+                                dst.parentFile?.mkdirs()
+                                src.copyTo(dst, overwrite = true)
+                            }
+                            "copied:${dst.absolutePath}"
+                        }
+                    }
+                }
+            }
+
+            key == "act_file_sha256" -> {
+                val path = params["path"] ?: params["source"] ?: ""
+                if (path.isBlank()) {
+                    null
+                } else {
+                    withContext(Dispatchers.IO) {
+                        computeSha256(resolveLocalFile(path))
+                    }
+                }
+            }
+
+            key == "act_csv_read" -> {
+                val path = params["path"] ?: "kriya_data.csv"
+                withContext(Dispatchers.IO) {
+                    val file = resolveLocalFile(path)
+                    if (!file.exists()) {
+                        "[]"
+                    } else {
+                        val rows = JSONArray()
+                        file.forEachLine { line ->
+                            if (line.isNotBlank()) {
+                                val cols = JSONArray()
+                                line.split(',').forEach { cols.put(it.trim()) }
+                                rows.put(cols)
+                            }
+                        }
+                        rows.toString()
+                    }
+                }
+            }
+
+            key == "act_csv_append" -> {
+                val path = params["path"] ?: "kriya_data.csv"
+                val row = params["row"] ?: params["values"] ?: params["text"] ?: ""
+                withContext(Dispatchers.IO) {
+                    val file = resolveLocalFile(path)
+                    file.parentFile?.mkdirs()
+                    file.appendText(row.trimEnd('\r', '\n') + "\n")
+                    "csv_appended:${file.absolutePath}"
+                }
+            }
+
+            key == "act_media_rescan" -> {
+                val path = params["path"].orEmpty()
+                if (path.isBlank()) {
+                    null
+                } else {
+                    val file = resolveLocalFile(path)
+                    MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), null, null)
+                    "rescanned:${file.absolutePath}"
+                }
+            }
+
+            key == "act_cloud_upload" -> {
+                val path = params["path"] ?: params["source"] ?: ""
+                val url = params[AstParameterKeys.URL] ?: params["endpoint"] ?: ""
+                val token = params["accessToken"] ?: params["token"]
+                    ?: pluginCredentialsProvider()["conn_gdrive"]?.get("token")
+                    ?: pluginCredentialsProvider()["conn_gdrive"]?.get("accessToken")
+                    ?: ""
+                val file = if (path.isNotBlank()) resolveLocalFile(path) else null
+                val content = withContext(Dispatchers.IO) {
+                    if (file != null && file.exists() && file.isFile) {
+                        file.readText()
+                    } else {
+                        params["text"] ?: params["content"] ?: ""
+                    }
+                }
+                when {
+                    url.isNotBlank() -> {
+                        val headers = if (token.isNotBlank()) mapOf("Authorization" to "Bearer $token") else emptyMap()
+                        performHttpRequest(url, "POST", content, headers)
+                    }
+                    token.isNotBlank() -> {
+                        uploadTextToGoogleDrive(
+                            token = token,
+                            title = file?.name ?: params["title"] ?: "kriya_upload.txt",
+                            content = content,
+                        )
+                    }
+                    file != null && file.exists() -> {
+                        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_SUBJECT, file.name)
+                            putExtra(Intent.EXTRA_TEXT, content)
+                        }
+                        startActivitySafely(Intent.createChooser(shareIntent, "Upload ${file.name}"))
+                        "cloud_share:${file.name}"
+                    }
+                    else -> null
+                }
             }
 
             // --- Outer App Plugins ---
@@ -258,12 +548,34 @@ class AndroidActionExecutor(
             }
 
             key == "act_spotify_play_liked" -> {
-                openAppOrUrl("com.spotify.music", "spotify:collection:tracks")
-                dispatchMediaKey(KeyEvent.KEYCODE_MEDIA_PLAY)
-                "spotify_play_liked"
+                val token = params["accessToken"] ?: params["token"]
+                if (!token.isNullOrBlank()) {
+                    performHttpRequest(
+                        rawUrl = "https://api.spotify.com/v1/me/player/play",
+                        method = "PUT",
+                        body = "{}",
+                        headers = mapOf("Authorization" to "Bearer $token"),
+                    )
+                    "spotify_api_play"
+                } else {
+                    openAppOrUrl("com.spotify.music", "spotify:collection:tracks")
+                    dispatchMediaKey(KeyEvent.KEYCODE_MEDIA_PLAY)
+                    "spotify_play_liked"
+                }
             }
 
             key == "act_spotify_pause_restore_volume" -> {
+                val token = params["accessToken"] ?: params["token"]
+                if (!token.isNullOrBlank()) {
+                    runCatching {
+                        performHttpRequest(
+                            rawUrl = "https://api.spotify.com/v1/me/player/pause",
+                            method = "PUT",
+                            body = "{}",
+                            headers = mapOf("Authorization" to "Bearer $token"),
+                        )
+                    }
+                }
                 dispatchMediaKey(KeyEvent.KEYCODE_MEDIA_PAUSE)
                 "spotify_paused"
             }
@@ -272,16 +584,31 @@ class AndroidActionExecutor(
                 val to = params["to"].orEmpty()
                 val subject = params["subject"].orEmpty()
                 val body = params["body"] ?: params["text"] ?: ""
-                val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$to")).apply {
-                    putExtra(Intent.EXTRA_SUBJECT, subject)
-                    putExtra(Intent.EXTRA_TEXT, body)
-                    setPackage("com.google.android.gm")
+                val token = params["accessToken"] ?: params["token"]
+                if (!token.isNullOrBlank() && to.isNotBlank()) {
+                    val mime = "To: $to\r\nSubject: $subject\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n$body"
+                    val raw = Base64.encodeToString(
+                        mime.toByteArray(Charsets.UTF_8),
+                        Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING,
+                    )
+                    performHttpRequest(
+                        rawUrl = "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
+                        method = "POST",
+                        body = JSONObject().put("raw", raw).toString(),
+                        headers = mapOf("Authorization" to "Bearer $token"),
+                    )
+                } else {
+                    val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$to")).apply {
+                        putExtra(Intent.EXTRA_SUBJECT, subject)
+                        putExtra(Intent.EXTRA_TEXT, body)
+                        setPackage("com.google.android.gm")
+                    }
+                    if (!startActivitySafely(intent)) {
+                        intent.setPackage(null)
+                        startActivitySafely(intent)
+                    }
+                    "gmail_compose"
                 }
-                if (!startActivitySafely(intent)) {
-                    intent.setPackage(null)
-                    startActivitySafely(intent)
-                }
-                "gmail_compose"
             }
 
             key == "act_gmail_open_inbox" -> {
@@ -294,21 +621,41 @@ class AndroidActionExecutor(
                 val durationMin = params["durationMinutes"]?.toLongOrNull()?.coerceIn(5L, 480L) ?: 45L
                 val startMs = System.currentTimeMillis()
                 val endMs = startMs + durationMin * 60_000L
+                val token = params["accessToken"] ?: params["token"]
                 val hasWrite = ContextCompat.checkSelfPermission(
                     context,
                     Manifest.permission.WRITE_CALENDAR,
                 ) == PackageManager.PERMISSION_GRANTED
-                if (hasWrite && insertCalendarEventDirectly(title, startMs, endMs)) {
-                    "calendar_inserted:$title"
-                } else {
-                    val intent = Intent(Intent.ACTION_INSERT).apply {
-                        data = CalendarContract.Events.CONTENT_URI
-                        putExtra(CalendarContract.Events.TITLE, title)
-                        putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, startMs)
-                        putExtra(CalendarContract.EXTRA_EVENT_END_TIME, endMs)
+                when {
+                    !token.isNullOrBlank() -> {
+                        val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply {
+                            timeZone = TimeZone.getTimeZone("UTC")
+                        }
+                        val eventJson = JSONObject()
+                            .put("summary", title)
+                            .put("start", JSONObject().put("dateTime", fmt.format(Date(startMs))))
+                            .put("end", JSONObject().put("dateTime", fmt.format(Date(endMs))))
+                            .toString()
+                        performHttpRequest(
+                            rawUrl = "https://www.googleapis.com/calendar/v3/calendars/primary/events",
+                            method = "POST",
+                            body = eventJson,
+                            headers = mapOf("Authorization" to "Bearer $token"),
+                        )
                     }
-                    startActivitySafely(intent)
-                    "calendar_prompt:$title"
+                    hasWrite && insertCalendarEventDirectly(title, startMs, endMs) -> {
+                        "calendar_inserted:$title"
+                    }
+                    else -> {
+                        val intent = Intent(Intent.ACTION_INSERT).apply {
+                            data = CalendarContract.Events.CONTENT_URI
+                            putExtra(CalendarContract.Events.TITLE, title)
+                            putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, startMs)
+                            putExtra(CalendarContract.EXTRA_EVENT_END_TIME, endMs)
+                        }
+                        startActivitySafely(intent)
+                        "calendar_prompt:$title"
+                    }
                 }
             }
 
@@ -327,17 +674,22 @@ class AndroidActionExecutor(
             key == "act_gdrive_upload_note" -> {
                 val title = params["title"]?.ifBlank { null } ?: "Kriya Note"
                 val text = params["text"] ?: params["content"] ?: title
-                val intent = Intent(Intent.ACTION_SEND).apply {
-                    type = "text/plain"
-                    putExtra(Intent.EXTRA_SUBJECT, title)
-                    putExtra(Intent.EXTRA_TEXT, text)
-                    setPackage("com.google.android.apps.docs")
+                val token = params["accessToken"] ?: params["token"]
+                if (!token.isNullOrBlank()) {
+                    uploadTextToGoogleDrive(token = token, title = title, content = text)
+                } else {
+                    val intent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_SUBJECT, title)
+                        putExtra(Intent.EXTRA_TEXT, text)
+                        setPackage("com.google.android.apps.docs")
+                    }
+                    if (!startActivitySafely(intent)) {
+                        intent.setPackage(null)
+                        startActivitySafely(Intent.createChooser(intent, title))
+                    }
+                    "gdrive_upload:$title"
                 }
-                if (!startActivitySafely(intent)) {
-                    intent.setPackage(null)
-                    startActivitySafely(Intent.createChooser(intent, title))
-                }
-                "gdrive_upload:$title"
             }
 
             key == "act_slack_post_webhook" -> {
@@ -657,6 +1009,122 @@ class AndroidActionExecutor(
         context.startActivity(intent)
         true
     }.getOrDefault(false)
+
+    private fun sendSmsOrFallback(recipient: String, message: String): String {
+        val hasSendSms = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.SEND_SMS,
+        ) == PackageManager.PERMISSION_GRANTED
+        if (hasSendSms) {
+            val smsManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                context.getSystemService(SmsManager::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                SmsManager.getDefault()
+            }
+            if (smsManager != null) {
+                val parts = smsManager.divideMessage(message)
+                if (parts.size > 1) {
+                    smsManager.sendMultipartTextMessage(recipient, null, parts, null, null)
+                } else {
+                    smsManager.sendTextMessage(recipient, null, message, null, null)
+                }
+                return "sms_sent:$recipient"
+            }
+        }
+        val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:${Uri.encode(recipient)}")).apply {
+            putExtra("sms_body", message)
+        }
+        startActivitySafely(intent)
+        return "sms_compose:$recipient"
+    }
+
+    private fun resolveLocalFile(rawPath: String): File {
+        val trimmed = rawPath.trim()
+        val file = File(trimmed)
+        return if (file.isAbsolute) file else File(context.filesDir, trimmed)
+    }
+
+    private fun computeSha256(target: File): String {
+        if (!target.exists()) return ""
+        val digest = MessageDigest.getInstance("SHA-256")
+        if (target.isFile) {
+            target.inputStream().use { input ->
+                val buf = ByteArray(8192)
+                var read = input.read(buf)
+                while (read != -1) {
+                    digest.update(buf, 0, read)
+                    read = input.read(buf)
+                }
+            }
+        } else {
+            target.walkTopDown()
+                .filter { it.isFile }
+                .sortedBy { it.absolutePath }
+                .forEach { file ->
+                    digest.update(file.name.toByteArray(Charsets.UTF_8))
+                    digest.update(file.length().toString().toByteArray(Charsets.UTF_8))
+                }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    private suspend fun uploadTextToGoogleDrive(
+        token: String,
+        title: String,
+        content: String,
+    ): String = withContext(Dispatchers.IO) {
+        val boundary = "kriya_drive_boundary_${System.currentTimeMillis()}"
+        val metadataJson = JSONObject()
+            .put("name", title)
+            .put("mimeType", "text/plain")
+            .toString()
+        val multipartBody = buildString {
+            append("--").append(boundary).append("\r\n")
+            append("Content-Type: application/json; charset=UTF-8\r\n\r\n")
+            append(metadataJson).append("\r\n")
+            append("--").append(boundary).append("\r\n")
+            append("Content-Type: text/plain; charset=UTF-8\r\n\r\n")
+            append(content).append("\r\n")
+            append("--").append(boundary).append("--")
+        }
+        val conn = (URL("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart").openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            connectTimeout = 10_000
+            readTimeout = 10_000
+            doOutput = true
+            setRequestProperty("Authorization", "Bearer $token")
+            setRequestProperty("Content-Type", "multipart/related; boundary=$boundary")
+            outputStream.use { it.write(multipartBody.toByteArray(Charsets.UTF_8)) }
+        }
+        val code = conn.responseCode
+        val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+        val responseBody = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+        conn.disconnect()
+        if (code !in 200..299) {
+            throw IllegalStateException("Drive HTTP $code: ${responseBody.take(200)}")
+        }
+        responseBody
+    }
+
+    private fun extractJsonPath(rawJson: String, rawPath: String): String {
+        val cleanPath = rawPath.trim().removePrefix("$").removePrefix(".")
+        var current: Any? = runCatching {
+            val trimmed = rawJson.trim()
+            if (trimmed.startsWith("[")) JSONArray(trimmed) else JSONObject(trimmed)
+        }.getOrNull() ?: return ""
+        if (cleanPath.isEmpty()) return current.toString()
+
+        val tokens = cleanPath.replace("[", ".").replace("]", "").split('.').filter { it.isNotEmpty() }
+        for (token in tokens) {
+            current = when (current) {
+                is JSONObject -> if (current.has(token)) current.opt(token) else null
+                is JSONArray -> token.toIntOrNull()?.let { idx -> current.opt(idx) }
+                else -> null
+            } ?: return ""
+        }
+        return current.toString()
+    }
 
     private fun connectorIdForBlockKey(key: String): String? = when {
         key.contains("_slack_") -> "conn_slack"

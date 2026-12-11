@@ -70,6 +70,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import com.automatetasks.app.core.model.HomeWidgetSpec
 import com.automatetasks.app.i18n.BidiTextIsolator
 import com.automatetasks.app.i18n.LocaleController
@@ -174,6 +176,36 @@ class MainActivity : ComponentActivity() {
                             onRequestPermissionStatus = { requestPermissionStatus(it) },
                             onRequestAllRuntimePermissions = { requestAllMissingRuntimePermissions() },
                         )
+
+                        val pendingConfirm by com.automatetasks.app.runtime.engine.InFlowDialogBus
+                            .pendingRequest.collectAsStateWithLifecycle()
+                        pendingConfirm?.let { req ->
+                            androidx.compose.material3.AlertDialog(
+                                onDismissRequest = {
+                                    com.automatetasks.app.runtime.engine.InFlowDialogBus.resolve(req.id, false)
+                                },
+                                title = { Text(req.title) },
+                                text = { Text(req.body) },
+                                confirmButton = {
+                                    androidx.compose.material3.Button(
+                                        onClick = {
+                                            com.automatetasks.app.runtime.engine.InFlowDialogBus.resolve(req.id, true)
+                                        },
+                                    ) {
+                                        Text("Confirm")
+                                    }
+                                },
+                                dismissButton = {
+                                    androidx.compose.material3.TextButton(
+                                        onClick = {
+                                            com.automatetasks.app.runtime.engine.InFlowDialogBus.resolve(req.id, false)
+                                        },
+                                    ) {
+                                        Text("Cancel")
+                                    }
+                                },
+                            )
+                        }
                     }
                 }
             }
@@ -253,9 +285,64 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleShortcutIntent(launchIntent: Intent?) {
+        val action = launchIntent?.action
+        if (action == android.nfc.NfcAdapter.ACTION_NDEF_DISCOVERED ||
+            action == android.nfc.NfcAdapter.ACTION_TECH_DISCOVERED ||
+            action == android.nfc.NfcAdapter.ACTION_TAG_DISCOVERED
+        ) {
+            val tagId = launchIntent.getByteArrayExtra(android.nfc.NfcAdapter.EXTRA_ID)
+                ?.joinToString("") { "%02X".format(it) }
+                .orEmpty()
+            @Suppress("DEPRECATION")
+            val rawMsgs = launchIntent.getParcelableArrayExtra(android.nfc.NfcAdapter.EXTRA_NDEF_MESSAGES)
+            val ndefText = rawMsgs
+                ?.mapNotNull { it as? android.nfc.NdefMessage }
+                ?.flatMap { it.records.toList() }
+                ?.joinToString(" ") { record ->
+                    val payloadBytes = record.payload
+                    if (payloadBytes.size > 1 && record.tnf == android.nfc.NdefRecord.TNF_WELL_KNOWN) {
+                        val langLen = payloadBytes[0].toInt() and 0x3F
+                        if (1 + langLen <= payloadBytes.size) {
+                            String(payloadBytes, 1 + langLen, payloadBytes.size - 1 - langLen, Charsets.UTF_8)
+                        } else {
+                            String(payloadBytes, Charsets.UTF_8)
+                        }
+                    } else {
+                        String(payloadBytes, Charsets.UTF_8)
+                    }
+                }
+                .orEmpty()
+                .trim()
+            com.automatetasks.app.runtime.service.AutomationForegroundService.onTriggerDispatched?.invoke(
+                "trg_nfc_scanned",
+                mapOf(
+                    "tagId" to tagId,
+                    "nfcPayload" to ndefText,
+                ),
+            )
+            launchIntent.action = null
+            return
+        }
         val dataUri = launchIntent?.data
         if (dataUri != null && dataUri.scheme == "kriya") {
-            viewModel.handleDeepLinkUri(dataUri)
+            if (dataUri.host == "oauth") {
+                val app = application as AutomateTasksApp
+                lifecycleScope.launch {
+                    val exchanged = com.automatetasks.app.core.auth.OAuth2ConnectorManager.handleRedirectUri(dataUri)
+                    if (exchanged != null) {
+                        val (connectorId, token) = exchanged
+                        val existing = app.repository.preferences.value.pluginCredentials[connectorId].orEmpty()
+                        viewModel.savePluginCredentials(connectorId, existing + ("accessToken" to token))
+                        android.widget.Toast.makeText(
+                            this@MainActivity,
+                            "Connected $connectorId via OAuth2",
+                            android.widget.Toast.LENGTH_SHORT,
+                        ).show()
+                    }
+                }
+            } else {
+                viewModel.handleDeepLinkUri(dataUri)
+            }
             launchIntent.data = null
             return
         }

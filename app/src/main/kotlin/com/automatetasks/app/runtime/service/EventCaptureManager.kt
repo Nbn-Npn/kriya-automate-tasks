@@ -2,6 +2,7 @@ package com.automatetasks.app.runtime.service
 
 import android.app.AlarmManager
 import android.app.PendingIntent
+import android.bluetooth.BluetoothDevice
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -53,6 +54,10 @@ class EventCaptureManager(
             addAction(Intent.ACTION_POWER_DISCONNECTED)
             addAction(Intent.ACTION_SCREEN_ON)
             addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_USER_PRESENT)
+            addAction(Intent.ACTION_HEADSET_PLUG)
+            addAction(BluetoothDevice.ACTION_ACL_CONNECTED)
+            addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED)
             addAction(ConnectivityManager.CONNECTIVITY_ACTION)
         }
 
@@ -61,7 +66,7 @@ class EventCaptureManager(
                 appContext,
                 systemEventReceiver,
                 filter,
-                ContextCompat.RECEIVER_NOT_EXPORTED,
+                ContextCompat.RECEIVER_EXPORTED,
             )
         } catch (t: Throwable) {
             receiverRegistered.set(false)
@@ -246,6 +251,37 @@ class EventCaptureManager(
                 onTriggerEvent(
                     TRIGGER_SCREEN_OFF,
                     mapOf("screenOn" to "false", "action" to action),
+                )
+            }
+
+            Intent.ACTION_USER_PRESENT -> {
+                onTriggerEvent(
+                    "trg_screen_unlock",
+                    mapOf("unlocked" to "true", "action" to action),
+                )
+            }
+
+            Intent.ACTION_HEADSET_PLUG -> {
+                val state = intent.getIntExtra("state", -1)
+                onTriggerEvent(
+                    "trg_headset_plugged",
+                    mapOf("connected" to (state == 1).toString(), "state" to state.toString()),
+                )
+            }
+
+            BluetoothDevice.ACTION_ACL_CONNECTED,
+            BluetoothDevice.ACTION_ACL_DISCONNECTED -> {
+                @Suppress("DEPRECATION")
+                val device = intent.getParcelableExtra<BluetoothDevice>(BluetoothDevice.EXTRA_DEVICE)
+                val deviceName = runCatching { device?.name }.getOrNull().orEmpty()
+                val deviceAddress = runCatching { device?.address }.getOrNull().orEmpty()
+                onTriggerEvent(
+                    "trg_bt_connected",
+                    mapOf(
+                        "connected" to (action == BluetoothDevice.ACTION_ACL_CONNECTED).toString(),
+                        "deviceName" to deviceName,
+                        "deviceAddress" to deviceAddress,
+                    ),
                 )
             }
 

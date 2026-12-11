@@ -1097,6 +1097,205 @@ class ArchitectureAndEngineTest {
         assertTrue("Expected Spotify action to be dispatched", "act_spotify_play_liked" in executedActions)
     }
 
+    @Test
+    fun triggerParameterMatchingFiltersPackageSsidAndCharging() {
+        assertTrue(
+            AutomateTasksApp.matchesTriggerParameters(
+                params = mapOf(AstParameterKeys.PACKAGE_NAME to "com.google.android.youtube, com.spotify.music"),
+                payload = mapOf("packageName" to "com.spotify.music"),
+            ),
+        )
+        assertFalse(
+            AutomateTasksApp.matchesTriggerParameters(
+                params = mapOf(AstParameterKeys.PACKAGE_NAME to "com.google.android.youtube"),
+                payload = mapOf("packageName" to "com.instagram.android"),
+            ),
+        )
+        assertTrue(
+            AutomateTasksApp.matchesTriggerParameters(
+                params = mapOf("ssid" to "HomeWifi"),
+                payload = mapOf("ssid" to "homewifi"),
+            ),
+        )
+        assertFalse(
+            AutomateTasksApp.matchesTriggerParameters(
+                params = mapOf("ssid" to "HomeWifi"),
+                payload = mapOf("ssid" to "CafeGuest"),
+            ),
+        )
+        assertTrue(
+            AutomateTasksApp.matchesTriggerParameters(
+                params = emptyMap(),
+                payload = mapOf("packageName" to "com.whatsapp"),
+            ),
+        )
+    }
+
+    @Test
+    fun timeTriggerSchedulerAndCalendarDirectoryConstraintsWork() {
+        val scheduled = LinkedHashMap<String, Long>()
+        val cancelled = ArrayList<String>()
+        val scheduler = com.automatetasks.app.runtime.service.TimeTriggerScheduler(
+            scheduleAlarm = { triggerAtMillis, ruleId, _, _ ->
+                scheduled[ruleId] = triggerAtMillis
+                true
+            },
+            cancelAlarm = { ruleId, _ ->
+                cancelled += ruleId
+                scheduled.remove(ruleId)
+            },
+        )
+
+        val exactRule = AutomationRuleAST(
+            ruleId = "rule_exact",
+            metadata = RuleMetadata(title = "Exact", isEnabled = true),
+            triggers = listOf(TriggerSpec("t1", "trg_time_exact", mapOf("time" to "18:30"))),
+            constraints = emptyList(),
+            executionGraph = RootDAGNode(emptyList(), emptyList(), emptyList()),
+        )
+        val windowRule = AutomationRuleAST(
+            ruleId = "rule_window",
+            metadata = RuleMetadata(title = "Window", isEnabled = true),
+            triggers = listOf(TriggerSpec("t2", "trg_time_window", mapOf("startHour" to "23"))),
+            constraints = emptyList(),
+            executionGraph = RootDAGNode(emptyList(), emptyList(), emptyList()),
+        )
+        val now = java.util.Calendar.getInstance().apply {
+            set(java.util.Calendar.HOUR_OF_DAY, 10)
+            set(java.util.Calendar.MINUTE, 0)
+            set(java.util.Calendar.SECOND, 0)
+            set(java.util.Calendar.MILLISECOND, 0)
+        }.timeInMillis
+
+        val count = scheduler.syncRules(listOf(exactRule, windowRule), nowMillis = now)
+        assertEquals(2, count)
+        assertTrue(scheduled.containsKey("rule_exact"))
+        assertTrue(scheduled.containsKey("rule_window"))
+
+        // Disabling rule_exact cancels its alarm.
+        val countAfterDisable = scheduler.syncRules(
+            listOf(exactRule.copy(metadata = exactRule.metadata.copy(isEnabled = false)), windowRule),
+            nowMillis = now,
+        )
+        assertEquals(1, countAfterDisable)
+        assertTrue("rule_exact" in cancelled)
+        assertFalse(scheduled.containsKey("rule_exact"))
+
+        // ContextEvaluator day-of-week & HH:mm window check.
+        val evaluator = ContextEvaluator(ScopedVariableEngine())
+        val monReport = evaluator.evaluate(
+            constraints = listOf(
+                ConstraintSpec(
+                    id = "c1",
+                    blockTypeKey = "cnd_day_of_week",
+                    parameters = mapOf("days" to "MON-FRI", "currentDay" to "3"),
+                ),
+                ConstraintSpec(
+                    id = "c2",
+                    blockTypeKey = "cnd_time_window",
+                    parameters = mapOf("start" to "22:00", "end" to "06:00", "currentHour" to "23"),
+                ),
+            ),
+        )
+        assertTrue(monReport.passed)
+
+        val sunReport = evaluator.evaluate(
+            constraints = listOf(
+                ConstraintSpec(
+                    id = "c1",
+                    blockTypeKey = "cnd_day_of_week",
+                    parameters = mapOf("days" to "MON-FRI", "currentDay" to "7"),
+                ),
+            ),
+        )
+        assertFalse(sunReport.passed)
+    }
+
+    @Test
+    fun geofenceSmsNfcMatchingAndFileActionsWork() = runBlocking {
+        // 1. Geofence Haversine distance check
+        val evaluator = ContextEvaluator(ScopedVariableEngine())
+        val insideGeofence = evaluator.evaluate(
+            constraints = listOf(
+                ConstraintSpec(
+                    id = "g1",
+                    blockTypeKey = "cnd_geofence_inside",
+                    parameters = mapOf(
+                        "latitude" to "27.7172",
+                        "longitude" to "85.3240",
+                        "radiusMeters" to "200",
+                        "currentLat" to "27.7175",
+                        "currentLon" to "85.3242",
+                    ),
+                ),
+            ),
+        )
+        assertTrue(insideGeofence.passed)
+
+        val outsideGeofence = evaluator.evaluate(
+            constraints = listOf(
+                ConstraintSpec(
+                    id = "g2",
+                    blockTypeKey = "cnd_geofence_inside",
+                    parameters = mapOf(
+                        "latitude" to "27.7172",
+                        "longitude" to "85.3240",
+                        "radiusMeters" to "200",
+                        "currentLat" to "27.8000",
+                        "currentLon" to "85.4000",
+                    ),
+                ),
+            ),
+        )
+        assertFalse(outsideGeofence.passed)
+
+        // 2. SMS & NFC trigger parameter matching
+        assertTrue(
+            AutomateTasksApp.matchesTriggerParameters(
+                params = mapOf("sender" to "+1555", "message" to "OTP"),
+                payload = mapOf("sender" to "+15550199", "message" to "Your OTP is 4921"),
+            ),
+        )
+        assertFalse(
+            AutomateTasksApp.matchesTriggerParameters(
+                params = mapOf("sender" to "+1555", "message" to "OTP"),
+                payload = mapOf("sender" to "+15550199", "message" to "Hello there"),
+            ),
+        )
+        assertTrue(
+            AutomateTasksApp.matchesTriggerParameters(
+                params = mapOf("tagId" to "04A1B2C3"),
+                payload = mapOf("tagId" to "04a1b2c3"),
+            ),
+        )
+    }
+
+    @Test
+    fun inFlowDialogBusOAuth2UrlAndGeofenceTransitionsWork() = runBlocking {
+        // 1. InFlowDialogBus suspends until resolved
+        val dialogJob = async {
+            com.automatetasks.app.runtime.engine.InFlowDialogBus.requestConfirm(
+                title = "Send Reply?",
+                body = "Confirm sending reply",
+                timeoutMs = 5_000L,
+            )
+        }
+        kotlinx.coroutines.delay(50)
+        val pending = com.automatetasks.app.runtime.engine.InFlowDialogBus.pendingRequest.value
+        assertNotNull(pending)
+        com.automatetasks.app.runtime.engine.InFlowDialogBus.resolve(pending!!.id, true)
+        assertTrue(dialogJob.await())
+
+        // 2. OAuth2ConnectorManager PKCE URL generation
+        val spotifyUrl = com.automatetasks.app.core.auth.OAuth2ConnectorManager.buildAuthorizationUrl(
+            connectorId = "conn_spotify",
+            clientId = "test_client_123",
+        )
+        assertNotNull(spotifyUrl)
+        assertTrue(spotifyUrl!!.contains("code_challenge_method=S256"))
+        assertTrue(spotifyUrl.contains("redirect_uri=kriya%3A%2F%2Foauth"))
+    }
+
     private fun resolveResDirectory(): File? {
         val userDir = File(System.getProperty("user.dir") ?: ".")
         val candidates = listOf(
