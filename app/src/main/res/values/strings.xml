@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kriya: Automate Tasks</string>
+    <string name="accessibility_service_description">Optional opt-in service for UI automation triggers and actions. Disabled by default and never used for AI screen scraping.</string>
+
+    <!-- Navigation -->
+    <string name="nav_rules">Rules</string>
+    <string name="nav_templates">Templates</string>
+    <string name="nav_debugger">Trace</string>
+    <string name="nav_health">Health</string>
+
+    <!-- Rules Home -->
+    <string name="search_rules_hint">Search rules…</string>
+    <string name="new_rule">New Rule</string>
+    <string name="ai_assistant">AI Flow</string>
+    <string name="active_fibers_count">%1$d active fibers</string>
+    <string name="rules_enabled_count">%1$d enabled</string>
+    <string name="empty_rules_title">No automation rules yet</string>
+    <string name="empty_rules_subtitle">Create a rule from scratch, install a starter template, or describe a goal in AI Flow.</string>
+    <string name="hold_to_delete">Hold to delete</string>
+    <string name="hold_to_delete_keep_holding">Keep holding…</string>
+
+    <!-- Language Selector -->
+    <string name="language_label">App Language</string>
+    <string name="lang_system">System Default</string>
+    <string name="lang_en">English</string>
+    <string name="lang_de">Deutsch</string>
+    <string name="lang_ar">العربية</string>
+    <string name="lang_he">עברית</string>
+
+    <!-- Editor Modes & Sections -->
+    <string name="mode_flowchart">Flowchart</string>
+    <string name="mode_linear_card">Cards</string>
+    <string name="section_when_or">When (OR)</string>
+    <string name="section_only_if">Only If</string>
+    <string name="section_then">Then</string>
+
+    <!-- Editor Actions -->
+    <string name="add_trigger">Add Trigger</string>
+    <string name="add_constraint">Add Condition</string>
+    <string name="add_action">Add Action</string>
+    <string name="test_rule">Test Rule</string>
+    <string name="test_step">Test</string>
+    <string name="undo">Undo</string>
+    <string name="redo">Redo</string>
+    <string name="save_rule">Save</string>
+    <string name="connect_port">Connect</string>
+    <string name="cancel_connect">Cancel link</string>
+
+    <!-- State Restore & Branching -->
+    <string name="restore_on_deactivate">Restore on deactivate</string>
+    <string name="restore_baseline_target">%1$s → %2$s</string>
+    <string name="branch_loop_card_title">%1$s (%2$d)</string>
+    <string name="jump_to_flowchart">Open in Flowchart</string>
+
+    <!-- Variable Scopes -->
+    <string name="variable_scope_step">Step</string>
+    <string name="variable_scope_rule">Rule</string>
+    <string name="variable_scope_global">Global</string>
+    <string name="variable_scope_system">System</string>
+
+    <!-- Collision Policies -->
+    <string name="collision_abort_new">Abort New</string>
+    <string name="collision_abort_existing">Restart</string>
+    <string name="collision_run_both">Run Parallel</string>
+
+    <!-- Block Picker -->
+    <string name="block_picker_title">Add Block</string>
+    <string name="search_blocks_hint">Search 415+ blocks…</string>
+    <string name="all_categories">All</string>
+
+    <!-- Privilege & Power Tiers -->
+    <string name="privilege_stock">Stock</string>
+    <string name="privilege_accessibility">Accessibility</string>
+    <string name="privilege_secure_settings">Secure Settings</string>
+    <string name="privilege_shizuku">Shizuku</string>
+    <string name="privilege_root">Root</string>
+    <string name="power_tier_1">Tier 1 · Zero</string>
+    <string name="power_tier_2">Tier 2 · Low</string>
+    <string name="power_tier_3">Tier 3 · High</string>
+
+    <!-- AI Assistant Modal -->
+    <string name="ai_modal_title">AI Flow Assistant</string>
+    <string name="ai_tab_goal">Goal to Rule</string>
+    <string name="ai_tab_recipe">Import Recipe</string>
+    <string name="ai_prompt_hint">Describe what should happen when…</string>
+    <string name="ai_recipe_hint">Paste Tasker XML, MacroDroid text, or JSON…</string>
+    <string name="ai_compile_action">Compile Draft</string>
+    <string name="ai_open_in_canvas">Open in Canvas</string>
+    <string name="ai_backend_nano">Offline Nano</string>
+    <string name="ai_backend_local">Local LLM</string>
+    <string name="ai_backend_gemini">Cloud Gemini</string>
+    <string name="ai_model_routing_badge">Carbon (Planning) · Hydrogen (Steps)</string>
+
+    <!-- Templates -->
+    <string name="templates_title">Starter Templates</string>
+    <string name="search_templates_hint">Search 56 templates…</string>
+    <string name="install_template">Install</string>
+    <string name="template_installed">Installed</string>
+    <string name="preflight_permissions">Required Permissions</string>
+    <string name="preflight_placeholders">Customize Before Enabling</string>
+
+    <!-- Debugger / Trace -->
+    <string name="debugger_title">Execution Trace</string>
+    <string name="clear_logs">Clear</string>
+    <string name="active_differentials_title">Active State Restores</string>
+    <string name="no_active_differentials">No active state differentials</string>
+    <string name="variables_inspector_title">Variables</string>
+    <string name="trace_logs_title">Fiber Event Log</string>
+    <string name="no_trace_events">Run or test a rule to inspect live fiber execution.</string>
+    <string name="tap_to_jump_canvas">Tap event to inspect node</string>
+
+    <!-- System & Privilege Health -->
+    <string name="health_title">System &amp; Privilege Health</string>
+    <string name="health_battery_opt">Unrestricted Battery</string>
+    <string name="health_standby_bucket">App Standby Bucket</string>
+    <string name="health_shizuku">Shizuku ADB Shell</string>
+    <string name="health_secure_settings">WRITE_SECURE_SETTINGS</string>
+    <string name="health_accessibility">Opt-In Accessibility</string>
+    <string name="health_restricted_settings_guide">Android 13+ Restricted Settings: App Info → ⋮ → Allow restricted settings</string>
+    <string name="health_android16_note">Android 16 Advanced Protection gracefully disables privileged SMS/side-loaded hooks while keeping local rules active.</string>
+    <string name="health_webhook_server">Local Webhook Server (127.0.0.1:8765)</string>
+    <string name="health_ai_config">AI Provider &amp; Keys</string>
+    <string name="health_status_ready">Ready</string>
+    <string name="health_status_optional">Optional</string>
+
+    <!-- Main Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_explore">Explore</string>
+    <string name="nav_widgets">Widgets</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Home Sections & Actions -->
+    <string name="home_running_tasks">Running Tasks</string>
+    <string name="home_saved_tasks">Saved Tasks</string>
+    <string name="home_suggested_library">Suggested from Library</string>
+    <string name="home_no_running_tasks">No tasks currently running</string>
+    <string name="test_short">Test</string>
+    <string name="delete_short">Delete</string>
+
+    <!-- Floating Speed-Dial FAB -->
+    <string name="fab_ai_mode">AI Flow</string>
+    <string name="fab_manual_mode">Manual Flow</string>
+    <string name="fab_import">Import Recipe</string>
+
+    <!-- Explore & Community Library -->
+    <string name="explore_title">Explore</string>
+    <string name="explore_tab_templates">Templates</string>
+    <string name="explore_tab_community">Community</string>
+    <string name="explore_tab_plugins">Plugins</string>
+    <string name="cat_popular">Popular</string>
+    <string name="cat_trending">Trending</string>
+    <string name="preview_task">Preview</string>
+    <string name="copy_to_my_tasks">Copy to My Tasks</string>
+    <string name="upload_flow">Share Flow</string>
+    <string name="upload_flow_title">Share to Community</string>
+    <string name="upload_flow_select_rule">Select a rule to publish</string>
+    <string name="upload_flow_author_hint">Author handle (e.g. @alex)</string>
+    <string name="upload_flow_publish">Publish</string>
+    <string name="star_count_fmt">%1$d</string>
+    <string name="plugin_install">Install</string>
+    <string name="plugin_installed">Installed</string>
+    <string name="plugin_uninstall">Uninstall</string>
+    <string name="plugin_blocks_count">%1$d blocks</string>
+
+    <!-- Widgets & Simple Scenes -->
+    <string name="widgets_title">Widgets &amp; Scenes</string>
+    <string name="widgets_tab_home_widgets">Home Widgets</string>
+    <string name="widgets_tab_scenes">Simple Scenes</string>
+    <string name="create_widget">Create Widget</string>
+    <string name="create_scene">Create Scene</string>
+    <string name="widget_title_hint">Widget label</string>
+    <string name="widget_link_rule">Link to rule</string>
+    <string name="widget_pin_home">Pin to Home Screen</string>
+    <string name="widget_pinned_toast">Widget added to your Home Screen</string>
+    <string name="widget_provider_description">One-tap trigger or toggle widget for Kriya automations</string>
+    <string name="widget_pin_prompt_shown">Confirm \"Add\" in your launcher prompt (or allow Home Screen Shortcuts in App Info if your launcher blocks it)</string>
+    <string name="widget_pinned_confirmed">Added widget to Home Screen</string>
+    <string name="widget_pin_unsupported">Your launcher blocked direct pinning. Long-press your Home Screen, choose Widgets, and drag Kriya onto your screen.</string>
+    <string name="widget_edit_button">Design</string>
+    <string name="scene_title_hint">Scene name (e.g. Bedtime)</string>
+    <string name="scene_preview_run">Run Scene</string>
+    <string name="scene_add_button">Add Scene</string>
+    <string name="empty_widgets_hint">Create quick-action widgets to launch any rule directly from your home screen.</string>
+    <string name="empty_scenes_hint">Group rules into one-tap Simple Scenes for routines like Commute, Focus, or Sleep.</string>
+
+    <!-- Profile & Settings -->
+    <string name="profile_title">Profile &amp; Settings</string>
+    <string name="profile_section_appearance">Appearance &amp; Language</string>
+    <string name="profile_theme">App Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="profile_section_diagnostics">Diagnostics &amp; Health</string>
+    <string name="profile_open_trace">Execution Trace &amp; Variables</string>
+    <string name="profile_open_access_control">Permissions &amp; Privilege Health</string>
+    <string name="profile_section_safety">Safety &amp; Guardrails</string>
+    <string name="safety_max_loops">Max loop iterations: %1$d</string>
+    <string name="safety_confirm_shell">Confirm before running Shell / ADB blocks</string>
+    <string name="safety_ai_policy_lock">Lock AI drafts from privileged actions</string>
+    <string name="profile_section_backup_auth">Backup &amp; Restore</string>
+    <string name="backup_export_json">Export Rules as JSON</string>
+    <string name="backup_import_json">Import Rules from JSON</string>
+    <string name="backup_copied_toast">Backup JSON copied to clipboard</string>
+    <string name="profile_section_about">About &amp; Legal</string>
+    <string name="about_app">Automate Tasks · Local-First Automation</string>
+    <string name="privacy_policy">Privacy Policy</string>
+    <string name="open_source_licenses">Open-Source Licenses</string>
+    <string name="privacy_policy_body">All rules, variables, and execution traces are stored locally on your device. Optional cloud AI or community sharing is strictly opt-in.</string>
+    <string name="licenses_body">Built with Kotlin, Jetpack Compose, Material 3, AndroidX, and Kotlinx Serialization under Apache 2.0.</string>
+
+    <!-- Flowchart Block Config & Wire Editing -->
+    <string name="block_config_title">Configure Block</string>
+    <string name="block_help_title">Block Guide</string>
+    <string name="block_help_what_it_does">What it does</string>
+    <string name="block_help_parameters">Parameters</string>
+    <string name="block_help_setup_steps">Setup steps</string>
+    <string name="add_argument">Add Parameter</string>
+    <string name="arg_key_hint">Key (e.g. url, message)</string>
+    <string name="arg_value_hint">Value or {variable}</string>
+    <string name="delete_wire">Delete Wire</string>
+    <string name="drag_port_hint">Drag from a port to wire blocks</string>
+    <string name="continue_on_error">Continue on error</string>
+
+    <!-- Account & Cloud Database -->
+    <string name="profile_section_account">Account &amp; Cloud Database</string>
+    <string name="google_sign_in">Continue with Google</string>
+    <string name="google_sign_out">Sign out</string>
+    <string name="google_signed_in_as">Signed in as %1$s</string>
+    <string name="google_not_configured_hint">Add app/google-services.json to enable Google Sign-In &amp; Cloud Firestore sync. Local SQLite database works offline.</string>
+    <string name="google_web_client_id_hint">Optional Web Client ID override</string>
+    <string name="cloud_sync_now">Sync to Cloud</string>
+    <string name="cloud_syncing">Syncing…</string>
+    <string name="cloud_last_synced">Last synced: %1$s</string>
+    <string name="database_local_sqlite_ready">Local SQLite DB: Active</string>
+    <string name="database_cloud_firestore_ready">Cloud Firestore: Ready</string>
+
+    <!-- Categories, Flow Setup, Profile & Login -->
+    <string name="cat_all">All</string>
+    <string name="cat_productivity">Productivity</string>
+    <string name="cat_smart_home">Smart Home</string>
+    <string name="cat_social">Social</string>
+    <string name="cat_battery">Battery</string>
+    <string name="cat_media">Media</string>
+    <string name="flow_setup_title">Flow Permissions &amp; Data</string>
+    <string name="flow_setup_subtitle">Review required permissions and block parameters before activating this flow.</string>
+    <string name="flow_setup_permissions_needed">Permissions Required</string>
+    <string name="flow_setup_data_needed">Required Data &amp; Parameters</string>
+    <string name="flow_setup_accept">Accept &amp; Save</string>
+    <string name="flow_setup_all_ready">All required permissions are ready (Stock Android).</string>
+    <string name="flow_setup_grant_now">Allow</string>
+    <string name="profile_user_card_title">User Profile</string>
+    <string name="profile_guest_name">Local User</string>
+    <string name="profile_guest_email">Not signed in · Tap to sign in</string>
+    <string name="profile_tier_free">Free</string>
+    <string name="profile_tier_premium">Premium</string>
+    <string name="profile_version_fmt">Version %1$s</string>
+    <string name="login_page_title">Sign In to Automate Tasks</string>
+    <string name="login_page_subtitle">Sync your flows, widgets, and community templates across devices.</string>
+    <string name="login_email_hint">Email address</string>
+    <string name="login_name_hint">Display name</string>
+    <string name="login_continue_local">Save Local Profile</string>
+</resources>

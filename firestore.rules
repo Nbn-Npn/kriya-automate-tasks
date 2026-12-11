@@ -1,0 +1,355 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: {userId} (must match authenticated request.auth.uid)
+    // Fields:
+    //   - uid: string (optional, immutable once set, must equal userId)
+    //   - username: string (optional, <= 60 chars)
+    //   - displayName: string (optional, <= 120 chars)
+    //   - email: string (optional, <= 254 chars)
+    //   - bio: string (optional, <= 300 chars)
+    //   - tier: string (optional, 'free' or 'premium')
+    //   - likedFlowIds: list (optional, <= 500 items)
+    //   - savedFlowIds: list (optional, <= 500 items)
+    //   - createdAtMs: number (optional, immutable once set, >= 0)
+    //   - updatedAtMs: number (optional, >= 0)
+    //
+    // Subcollection: users/{userId}/rules
+    // Document ID: {ruleId} (<= 128 chars)
+    // Fields:
+    //   - ruleId: string (required, immutable, 1..128 chars)
+    //   - title: string (required, <= 200 chars)
+    //   - jsonPayload: string (required, <= 262144 UTF-8 bytes)
+    //   - updatedAtMs: number (required, >= 0)
+    //   - ownerUid: string (required, immutable, must equal userId)
+    //
+    // Subcollection: users/{userId}/widgets
+    // Document ID: {widgetId} (<= 128 chars)
+    // Fields:
+    //   - widgetId: string (required, immutable, 1..128 chars)
+    //   - jsonPayload: string (required, <= 32768 UTF-8 bytes)
+    //   - updatedAtMs: number (required, >= 0)
+    //   - ownerUid: string (required, immutable, must equal userId)
+    //
+    // Subcollection: users/{userId}/scenes
+    // Document ID: {sceneId} (<= 128 chars)
+    // Fields:
+    //   - sceneId: string (required, immutable, 1..128 chars)
+    //   - jsonPayload: string (required, <= 65536 UTF-8 bytes)
+    //   - updatedAtMs: number (required, >= 0)
+    //   - ownerUid: string (required, immutable, must equal userId)
+    //
+    // Collection: community_flows
+    // Document ID: {flowId} (<= 128 chars)
+    // Fields:
+    //   - flowId: string (required, immutable, 1..128 chars)
+    //   - authorUid: string (required, immutable, must equal request.auth.uid on create)
+    //   - authorName: string (required, 1..80 chars)
+    //   - authorUsername: string (optional, <= 60 chars)
+    //   - title: string (required, 1..160 chars)
+    //   - description: string (required, <= 1000 chars)
+    //   - categoryTag: string (required, 1..40 chars)
+    //   - jsonPayload: string (required, <= 262144 UTF-8 bytes)
+    //   - starCount: int (required, >= 0; <= 10 on create; +/-1 via engagement toggle)
+    //   - saveCount: int (optional, >= 0; <= 10 on create; +/-1 via engagement toggle)
+    //   - isTrending: bool (optional)
+    //   - isPopular: bool (optional)
+    //   - accentHex: int (optional)
+    //   - updatedAtMs: number (required, >= 0)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the userId-scoped path
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Validate that the document contains all required fields
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only the allowed fields
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    // Validate that specified fields remain unchanged on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate a string field's character length bounds
+    function validStringLength(data, field, minLen, maxLen) {
+      return data[field] is string &&
+             data[field].size() >= minLen &&
+             data[field].size() <= maxLen;
+    }
+
+    // Validate a string field's UTF-8 byte length upper bound
+    function validUtf8Bytes(data, field, maxBytes) {
+      return data[field] is string &&
+             data[field].size() <= maxBytes &&
+             data[field].toUtf8().size() <= maxBytes;
+    }
+
+    // Validate an optional string field if present
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) || validStringLength(data, field, minLen, maxLen);
+    }
+
+    // Validate a non-negative number (int or float, rejecting NaN)
+    function isNonNegativeNumber(data, field) {
+      return data[field] is number && data[field] >= 0;
+    }
+
+    // Validate an optional non-negative number if present
+    function isValidOptionalNonNegativeNumber(data, field) {
+      return !(field in data) || isNonNegativeNumber(data, field);
+    }
+
+    // Validate an optional list field with size upper bound
+    function isValidOptionalList(data, field, maxItems) {
+      return !(field in data) || (data[field] is list && data[field].size() <= maxItems);
+    }
+
+    // Validate an optional boolean field if present
+    function isValidOptionalBool(data, field) {
+      return !(field in data) || data[field] is bool;
+    }
+
+    // Validate a path document ID length
+    function isValidDocId(docId) {
+      return docId is string && docId.size() > 0 && docId.size() <= 128;
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUserProfile(data, userId) {
+      let allowedFields = [
+        'uid',
+        'username',
+        'displayName',
+        'email',
+        'bio',
+        'tier',
+        'likedFlowIds',
+        'savedFlowIds',
+        'createdAtMs',
+        'updatedAtMs'
+      ];
+      return hasOnlyAllowedFields(data, allowedFields) &&
+             (!('uid' in data) || (data.uid is string && data.uid == userId)) &&
+             isValidOptionalString(data, 'username', 0, 60) &&
+             isValidOptionalString(data, 'displayName', 0, 120) &&
+             isValidOptionalString(data, 'email', 0, 254) &&
+             isValidOptionalString(data, 'bio', 0, 300) &&
+             (!('tier' in data) || (data.tier is string && data.tier in ['free', 'premium'])) &&
+             isValidOptionalList(data, 'likedFlowIds', 500) &&
+             isValidOptionalList(data, 'savedFlowIds', 500) &&
+             isValidOptionalNonNegativeNumber(data, 'createdAtMs') &&
+             isValidOptionalNonNegativeNumber(data, 'updatedAtMs');
+    }
+
+    function isValidUserRule(data, userId, ruleId) {
+      let fields = ['ruleId', 'jsonPayload', 'title', 'updatedAtMs', 'ownerUid'];
+      return isValidDocId(ruleId) &&
+             hasOnlyAllowedFields(data, fields) &&
+             hasRequiredFields(data, fields) &&
+             validStringLength(data, 'ruleId', 1, 128) &&
+             validStringLength(data, 'title', 0, 200) &&
+             validUtf8Bytes(data, 'jsonPayload', 262144) &&
+             isNonNegativeNumber(data, 'updatedAtMs') &&
+             data.ownerUid is string && data.ownerUid == userId;
+    }
+
+    function isValidUserWidget(data, userId, widgetId) {
+      let fields = ['widgetId', 'jsonPayload', 'updatedAtMs', 'ownerUid'];
+      return isValidDocId(widgetId) &&
+             hasOnlyAllowedFields(data, fields) &&
+             hasRequiredFields(data, fields) &&
+             validStringLength(data, 'widgetId', 1, 128) &&
+             validUtf8Bytes(data, 'jsonPayload', 32768) &&
+             isNonNegativeNumber(data, 'updatedAtMs') &&
+             data.ownerUid is string && data.ownerUid == userId;
+    }
+
+    function isValidUserScene(data, userId, sceneId) {
+      let fields = ['sceneId', 'jsonPayload', 'updatedAtMs', 'ownerUid'];
+      return isValidDocId(sceneId) &&
+             hasOnlyAllowedFields(data, fields) &&
+             hasRequiredFields(data, fields) &&
+             validStringLength(data, 'sceneId', 1, 128) &&
+             validUtf8Bytes(data, 'jsonPayload', 65536) &&
+             isNonNegativeNumber(data, 'updatedAtMs') &&
+             data.ownerUid is string && data.ownerUid == userId;
+    }
+
+    function isValidCommunityFlow(data, flowId) {
+      let allowedFields = [
+        'flowId',
+        'authorUid',
+        'authorName',
+        'authorUsername',
+        'title',
+        'description',
+        'categoryTag',
+        'jsonPayload',
+        'starCount',
+        'saveCount',
+        'isTrending',
+        'isPopular',
+        'accentHex',
+        'updatedAtMs'
+      ];
+      let requiredFields = [
+        'flowId',
+        'authorUid',
+        'authorName',
+        'title',
+        'description',
+        'categoryTag',
+        'jsonPayload',
+        'starCount',
+        'updatedAtMs'
+      ];
+      return isValidDocId(flowId) &&
+             hasOnlyAllowedFields(data, allowedFields) &&
+             hasRequiredFields(data, requiredFields) &&
+             validStringLength(data, 'flowId', 1, 128) &&
+             validStringLength(data, 'authorUid', 1, 128) &&
+             validStringLength(data, 'authorName', 1, 80) &&
+             isValidOptionalString(data, 'authorUsername', 0, 60) &&
+             validStringLength(data, 'title', 1, 160) &&
+             validStringLength(data, 'description', 0, 1000) &&
+             validStringLength(data, 'categoryTag', 1, 40) &&
+             validUtf8Bytes(data, 'jsonPayload', 262144) &&
+             data.starCount is int && data.starCount >= 0 &&
+             (!('saveCount' in data) || (data.saveCount is int && data.saveCount >= 0)) &&
+             isValidOptionalBool(data, 'isTrending') &&
+             isValidOptionalBool(data, 'isPopular') &&
+             (!('accentHex' in data) || data.accentHex is int) &&
+             isNonNegativeNumber(data, 'updatedAtMs');
+    }
+
+    function isValidStarDelta() {
+      return !('starCount' in request.resource.data.diff(resource.data).affectedKeys()) ||
+             (resource.data.starCount is int &&
+              request.resource.data.starCount is int &&
+              math.abs(request.resource.data.starCount - resource.data.starCount) == 1 &&
+              request.resource.data.starCount >= 0);
+    }
+
+    function isValidSaveDelta() {
+      return !('saveCount' in request.resource.data.diff(resource.data).affectedKeys()) ||
+             (request.resource.data.saveCount is int &&
+              request.resource.data.saveCount >= 0 &&
+              (('saveCount' in resource.data &&
+                resource.data.saveCount is int &&
+                math.abs(request.resource.data.saveCount - resource.data.saveCount) == 1) ||
+               (!('saveCount' in resource.data) &&
+                request.resource.data.saveCount == 1)));
+    }
+
+    function isValidEngagementToggle() {
+      let affected = request.resource.data.diff(resource.data).affectedKeys();
+      return affected.hasOnly(['starCount', 'saveCount', 'updatedAtMs']) &&
+             affected.hasAny(['starCount', 'saveCount']) &&
+             isValidStarDelta() &&
+             isValidSaveDelta();
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // User profile documents: strictly owner-only read and write
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidUserProfile(request.resource.data, userId);
+      allow update: if isOwner(userId) &&
+                       isValidUserProfile(request.resource.data, userId) &&
+                       (!('uid' in resource.data) ||
+                        ('uid' in request.resource.data && request.resource.data.uid == resource.data.uid)) &&
+                       (!('createdAtMs' in resource.data) ||
+                        ('createdAtMs' in request.resource.data && request.resource.data.createdAtMs == resource.data.createdAtMs));
+      allow delete: if isOwner(userId);
+
+      // User-owned automation rules
+      match /rules/{ruleId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidUserRule(request.resource.data, userId, ruleId);
+        allow update: if isOwner(userId) &&
+                         isValidUserRule(request.resource.data, userId, ruleId) &&
+                         areImmutableFieldsUnchanged(['ownerUid', 'ruleId']);
+        allow delete: if isOwner(userId);
+      }
+
+      // User-owned home widgets
+      match /widgets/{widgetId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidUserWidget(request.resource.data, userId, widgetId);
+        allow update: if isOwner(userId) &&
+                         isValidUserWidget(request.resource.data, userId, widgetId) &&
+                         areImmutableFieldsUnchanged(['ownerUid', 'widgetId']);
+        allow delete: if isOwner(userId);
+      }
+
+      // User-owned scenes
+      match /scenes/{sceneId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidUserScene(request.resource.data, userId, sceneId);
+        allow update: if isOwner(userId) &&
+                         isValidUserScene(request.resource.data, userId, sceneId) &&
+                         areImmutableFieldsUnchanged(['ownerUid', 'sceneId']);
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    // Community-shared flows: public read (no PII), owner write/delete, authenticated engagement toggle
+    match /community_flows/{flowId} {
+      allow read: if true;
+      allow create: if isAuthenticated() &&
+                       request.resource.data.authorUid == request.auth.uid &&
+                       isValidCommunityFlow(request.resource.data, flowId) &&
+                       request.resource.data.starCount <= 10 &&
+                       (!('saveCount' in request.resource.data) || request.resource.data.saveCount <= 10);
+      allow update: if isAuthenticated() &&
+                       isValidCommunityFlow(request.resource.data, flowId) &&
+                       (
+                         (resource.data.authorUid == request.auth.uid &&
+                          areImmutableFieldsUnchanged(['authorUid', 'flowId', 'starCount', 'saveCount'])) ||
+                         isValidEngagementToggle()
+                       );
+      allow delete: if isAuthenticated() &&
+                       resource.data.authorUid == request.auth.uid;
+    }
+
+    // Explicit default deny for all other collections and paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

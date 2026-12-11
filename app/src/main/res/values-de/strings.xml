@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kriya: Automate Tasks</string>
+    <string name="accessibility_service_description">Optionaler Opt-in-Dienst für UI-Auslöser und -Aktionen. Standardmäßig deaktiviert und nie für KI-Screen-Scraping genutzt.</string>
+
+    <!-- Navigation -->
+    <string name="nav_rules">Regeln</string>
+    <string name="nav_templates">Vorlagen</string>
+    <string name="nav_debugger">Trace</string>
+    <string name="nav_health">Status</string>
+
+    <!-- Rules Home -->
+    <string name="search_rules_hint">Regeln suchen…</string>
+    <string name="new_rule">Neue Regel</string>
+    <string name="ai_assistant">KI-Flow</string>
+    <string name="active_fibers_count">%1$d aktive Fasern</string>
+    <string name="rules_enabled_count">%1$d aktiv</string>
+    <string name="empty_rules_title">Noch keine Automationsregeln</string>
+    <string name="empty_rules_subtitle">Erstelle eine neue Regel, nutze eine Vorlage oder beschreibe dein Ziel im KI-Flow.</string>
+    <string name="hold_to_delete">Halten zum Löschen</string>
+    <string name="hold_to_delete_keep_holding">Weiter halten…</string>
+
+    <!-- Language Selector -->
+    <string name="language_label">App-Sprache</string>
+    <string name="lang_system">Systemstandard</string>
+    <string name="lang_en">English</string>
+    <string name="lang_de">Deutsch</string>
+    <string name="lang_ar">العربية</string>
+    <string name="lang_he">עברית</string>
+
+    <!-- Editor Modes & Sections -->
+    <string name="mode_flowchart">Flussdiagramm</string>
+    <string name="mode_linear_card">Karten</string>
+    <string name="section_when_or">Wenn (ODER)</string>
+    <string name="section_only_if">Nur wenn</string>
+    <string name="section_then">Dann</string>
+
+    <!-- Editor Actions -->
+    <string name="add_trigger">Auslöser +</string>
+    <string name="add_constraint">Bedingung +</string>
+    <string name="add_action">Aktion +</string>
+    <string name="test_rule">Regel testen</string>
+    <string name="test_step">Testen</string>
+    <string name="undo">Rückgängig</string>
+    <string name="redo">Wiederholen</string>
+    <string name="save_rule">Speichern</string>
+    <string name="connect_port">Verbinden</string>
+    <string name="cancel_connect">Abbrechen</string>
+
+    <!-- State Restore & Branching -->
+    <string name="restore_on_deactivate">Bei Deaktivierung wiederherstellen</string>
+    <string name="restore_baseline_target">%1$s → %2$s</string>
+    <string name="branch_loop_card_title">%1$s (%2$d)</string>
+    <string name="jump_to_flowchart">Im Diagramm öffnen</string>
+
+    <!-- Variable Scopes -->
+    <string name="variable_scope_step">Schritt</string>
+    <string name="variable_scope_rule">Regel</string>
+    <string name="variable_scope_global">Global</string>
+    <string name="variable_scope_system">System</string>
+
+    <!-- Collision Policies -->
+    <string name="collision_abort_new">Neuen abbrechen</string>
+    <string name="collision_abort_existing">Neu starten</string>
+    <string name="collision_run_both">Parallel</string>
+
+    <!-- Block Picker -->
+    <string name="block_picker_title">Block hinzufügen</string>
+    <string name="search_blocks_hint">415+ Blöcke suchen…</string>
+    <string name="all_categories">Alle</string>
+
+    <!-- Privilege & Power Tiers -->
+    <string name="privilege_stock">Standard</string>
+    <string name="privilege_accessibility">Bedienungshilfe</string>
+    <string name="privilege_secure_settings">Sichere Einst.</string>
+    <string name="privilege_shizuku">Shizuku</string>
+    <string name="privilege_root">Root</string>
+    <string name="power_tier_1">Stufe 1 · Null</string>
+    <string name="power_tier_2">Stufe 2 · Niedrig</string>
+    <string name="power_tier_3">Stufe 3 · Hoch</string>
+
+    <!-- AI Assistant Modal -->
+    <string name="ai_modal_title">KI-Flow-Assistent</string>
+    <string name="ai_tab_goal">Ziel zu Regel</string>
+    <string name="ai_tab_recipe">Rezept-Import</string>
+    <string name="ai_prompt_hint">Beschreibe, was passieren soll, wenn…</string>
+    <string name="ai_recipe_hint">Tasker-XML, MacroDroid-Text oder JSON einfügen…</string>
+    <string name="ai_compile_action">Entwurf bauen</string>
+    <string name="ai_open_in_canvas">Auf Canvas öffnen</string>
+    <string name="ai_backend_nano">Offline Nano</string>
+    <string name="ai_backend_local">Lokales LLM</string>
+    <string name="ai_backend_gemini">Cloud Gemini</string>
+    <string name="ai_model_routing_badge">Carbon (Planung) · Hydrogen (Schritte)</string>
+
+    <!-- Templates -->
+    <string name="templates_title">Startvorlagen</string>
+    <string name="search_templates_hint">56 Vorlagen suchen…</string>
+    <string name="install_template">Installieren</string>
+    <string name="template_installed">Installiert</string>
+    <string name="preflight_permissions">Erforderliche Rechte</string>
+    <string name="preflight_placeholders">Vor Aktivierung anpassen</string>
+
+    <!-- Debugger / Trace -->
+    <string name="debugger_title">Ausführungs-Trace</string>
+    <string name="clear_logs">Leeren</string>
+    <string name="active_differentials_title">Aktive Wiederherstellungen</string>
+    <string name="no_active_differentials">Keine aktiven Zustandsänderungen</string>
+    <string name="variables_inspector_title">Variablen</string>
+    <string name="trace_logs_title">Faser-Ereignisprotokoll</string>
+    <string name="no_trace_events">Führe eine Regel aus oder teste sie, um Faser-Traces zu sehen.</string>
+    <string name="tap_to_jump_canvas">Tippen öffnet Block</string>
+
+    <!-- System & Privilege Health -->
+    <string name="health_title">System- &amp; Rechte-Status</string>
+    <string name="health_battery_opt">Uneingeschränkter Akku</string>
+    <string name="health_standby_bucket">App-Standby-Bucket</string>
+    <string name="health_shizuku">Shizuku-ADB-Shell</string>
+    <string name="health_secure_settings">WRITE_SECURE_SETTINGS</string>
+    <string name="health_accessibility">Opt-in-Bedienungshilfe</string>
+    <string name="health_restricted_settings_guide">Android 13+ Eingeschränkte Einst.: App-Info → ⋮ → Eingeschränkte Einst. zulassen</string>
+    <string name="health_android16_note">Der erweiterte Schutz von Android 16 deaktiviert privilegierte SMS-/Sideload-Hooks sicher, während lokale Regeln aktiv bleiben.</string>
+    <string name="health_webhook_server">Lokaler Webhook-Server (127.0.0.1:8765)</string>
+    <string name="health_ai_config">KI-Anbieter &amp; Schlüssel</string>
+    <string name="health_status_ready">Bereit</string>
+    <string name="health_status_optional">Optional</string>
+
+    <!-- Main Navigation -->
+    <string name="nav_home">Start</string>
+    <string name="nav_explore">Entdecken</string>
+    <string name="nav_widgets">Widgets</string>
+    <string name="nav_profile">Profil</string>
+
+    <!-- Home Sections & Actions -->
+    <string name="home_running_tasks">Laufende Aufgaben</string>
+    <string name="home_saved_tasks">Gespeicherte Aufgaben</string>
+    <string name="home_suggested_library">Vorschläge aus der Bibliothek</string>
+    <string name="home_no_running_tasks">Derzeit laufen keine Aufgaben</string>
+    <string name="test_short">Test</string>
+    <string name="delete_short">Löschen</string>
+
+    <!-- Floating Speed-Dial FAB -->
+    <string name="fab_ai_mode">KI-Flow</string>
+    <string name="fab_manual_mode">Manueller Flow</string>
+    <string name="fab_import">Rezept importieren</string>
+
+    <!-- Explore & Community Library -->
+    <string name="explore_title">Entdecken</string>
+    <string name="explore_tab_templates">Vorlagen</string>
+    <string name="explore_tab_community">Community</string>
+    <string name="explore_tab_plugins">Plugins</string>
+    <string name="cat_popular">Beliebt</string>
+    <string name="cat_trending">Im Trend</string>
+    <string name="preview_task">Vorschau</string>
+    <string name="copy_to_my_tasks">In Meine Aufgaben kopieren</string>
+    <string name="upload_flow">Flow teilen</string>
+    <string name="upload_flow_title">Mit Community teilen</string>
+    <string name="upload_flow_select_rule">Regel zum Veröffentlichen wählen</string>
+    <string name="upload_flow_author_hint">Autorenname (z. B. @alex)</string>
+    <string name="upload_flow_publish">Veröffentlichen</string>
+    <string name="star_count_fmt">%1$d</string>
+    <string name="plugin_install">Installieren</string>
+    <string name="plugin_installed">Installiert</string>
+    <string name="plugin_uninstall">Deinstallieren</string>
+    <string name="plugin_blocks_count">%1$d Blöcke</string>
+
+    <!-- Widgets & Simple Scenes -->
+    <string name="widgets_title">Widgets &amp; Szenen</string>
+    <string name="widgets_tab_home_widgets">Start-Widgets</string>
+    <string name="widgets_tab_scenes">Einfache Szenen</string>
+    <string name="create_widget">Widget erstellen</string>
+    <string name="create_scene">Szene erstellen</string>
+    <string name="widget_title_hint">Widget-Titel</string>
+    <string name="widget_link_rule">Mit Regel verknüpfen</string>
+    <string name="widget_pin_home">Auf Startbildschirm anheften</string>
+    <string name="widget_pinned_toast">Widget zum Startbildschirm hinzugefügt</string>
+    <string name="widget_provider_description">Ein-Tipp-Auslöser oder Umschalt-Widget für Kriya-Automationen</string>
+    <string name="widget_pin_prompt_shown">Bestätige „Hinzufügen“ im Launcher-Dialog (oder erlaube Startbildschirm-Verknüpfungen in den App-Infos)</string>
+    <string name="widget_pinned_confirmed">Widget zum Startbildschirm hinzugefügt</string>
+    <string name="widget_pin_unsupported">Dein Launcher blockiert direktes Anheften. Halte den Startbildschirm gedrückt, wähle Widgets und ziehe Kriya dorthin.</string>
+    <string name="widget_edit_button">Gestalten</string>
+    <string name="scene_title_hint">Szenenname (z. B. Schlafenszeit)</string>
+    <string name="scene_preview_run">Szene ausführen</string>
+    <string name="scene_add_button">Szene hinzufügen</string>
+    <string name="empty_widgets_hint">Erstelle Schnell-Widgets, um jede Regel direkt vom Startbildschirm auszuführen.</string>
+    <string name="empty_scenes_hint">Gruppiere Regeln zu Ein-Tipp-Szenen wie Pendeln, Fokus oder Schlafen.</string>
+
+    <!-- Profile & Settings -->
+    <string name="profile_title">Profil &amp; Einstellungen</string>
+    <string name="profile_section_appearance">Darstellung &amp; Sprache</string>
+    <string name="profile_theme">App-Design</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Hell</string>
+    <string name="theme_dark">Dunkel</string>
+    <string name="profile_section_diagnostics">Diagnose &amp; Status</string>
+    <string name="profile_open_trace">Ausführungs-Trace &amp; Variablen</string>
+    <string name="profile_open_access_control">Berechtigungen &amp; Systemstatus</string>
+    <string name="profile_section_safety">Sicherheit &amp; Schutzregeln</string>
+    <string name="safety_max_loops">Max. Schleifendurchläufe: %1$d</string>
+    <string name="safety_confirm_shell">Vor Shell-/ADB-Blöcken bestätigen</string>
+    <string name="safety_ai_policy_lock">KI-Entwürfe für privilegierte Aktionen sperren</string>
+    <string name="profile_section_backup_auth">Sicherung &amp; Wiederherstellung</string>
+    <string name="backup_export_json">Regeln als JSON exportieren</string>
+    <string name="backup_import_json">Regeln aus JSON importieren</string>
+    <string name="backup_copied_toast">Backup-JSON in Zwischenablage kopiert</string>
+    <string name="profile_section_about">Über &amp; Rechtliches</string>
+    <string name="about_app">Automate Tasks · Lokale Automation</string>
+    <string name="privacy_policy">Datenschutzerklärung</string>
+    <string name="open_source_licenses">Open-Source-Lizenzen</string>
+    <string name="privacy_policy_body">Alle Regeln, Variablen und Traces werden lokal auf deinem Gerät gespeichert. Optionale Cloud-KI oder Community-Freigaben erfolgen nur mit ausdrücklicher Zustimmung.</string>
+    <string name="licenses_body">Entwickelt mit Kotlin, Jetpack Compose, Material 3, AndroidX und Kotlinx Serialization unter Apache 2.0.</string>
+
+    <!-- Flowchart Block Config & Wire Editing -->
+    <string name="block_config_title">Block konfigurieren</string>
+    <string name="block_help_title">Block-Hilfe</string>
+    <string name="block_help_what_it_does">Funktion</string>
+    <string name="block_help_parameters">Parameter</string>
+    <string name="block_help_setup_steps">Einrichtung</string>
+    <string name="add_argument">Parameter hinzufügen</string>
+    <string name="arg_key_hint">Schlüssel (z. B. url, message)</string>
+    <string name="arg_value_hint">Wert oder {variable}</string>
+    <string name="delete_wire">Verbindung löschen</string>
+    <string name="drag_port_hint">Von einem Port ziehen, um Blöcke zu verbinden</string>
+    <string name="continue_on_error">Bei Fehler fortfahren</string>
+
+    <!-- Account & Cloud Database -->
+    <string name="profile_section_account">Konto &amp; Cloud-Datenbank</string>
+    <string name="google_sign_in">Mit Google anmelden</string>
+    <string name="google_sign_out">Abmelden</string>
+    <string name="google_signed_in_as">Angemeldet als %1$s</string>
+    <string name="google_not_configured_hint">Füge app/google-services.json hinzu, um Google-Anmeldung &amp; Cloud-Firestore-Sync zu aktivieren. Die lokale SQLite-Datenbank funktioniert offline.</string>
+    <string name="google_web_client_id_hint">Optionale Web-Client-ID-Überschreibung</string>
+    <string name="cloud_sync_now">Mit Cloud synchronisieren</string>
+    <string name="cloud_syncing">Wird synchronisiert…</string>
+    <string name="cloud_last_synced">Zuletzt synchronisiert: %1$s</string>
+    <string name="database_local_sqlite_ready">Lokale SQLite-DB: Aktiv</string>
+    <string name="database_cloud_firestore_ready">Cloud Firestore: Bereit</string>
+
+    <!-- Categories, Flow Setup, Profile & Login -->
+    <string name="cat_all">Alle</string>
+    <string name="cat_productivity">Produktivität</string>
+    <string name="cat_smart_home">Smart Home</string>
+    <string name="cat_social">Soziales</string>
+    <string name="cat_battery">Akku</string>
+    <string name="cat_media">Medien</string>
+    <string name="flow_setup_title">Berechtigungen &amp; Daten</string>
+    <string name="flow_setup_subtitle">Prüfe erforderliche Berechtigungen und Parameter vor der Aktivierung.</string>
+    <string name="flow_setup_permissions_needed">Erforderliche Berechtigungen</string>
+    <string name="flow_setup_data_needed">Erforderliche Daten &amp; Parameter</string>
+    <string name="flow_setup_accept">Akzeptieren &amp; Speichern</string>
+    <string name="flow_setup_all_ready">Alle erforderlichen Berechtigungen sind bereit.</string>
+    <string name="flow_setup_grant_now">Erlauben</string>
+    <string name="profile_user_card_title">Benutzerprofil</string>
+    <string name="profile_guest_name">Lokaler Benutzer</string>
+    <string name="profile_guest_email">Nicht angemeldet · Tippen zum Anmelden</string>
+    <string name="profile_tier_free">Kostenlos</string>
+    <string name="profile_tier_premium">Premium</string>
+    <string name="profile_version_fmt">Version %1$s</string>
+    <string name="login_page_title">Bei Automate Tasks anmelden</string>
+    <string name="login_page_subtitle">Synchronisiere Flows, Widgets und Vorlagen geräteübergreifend.</string>
+    <string name="login_email_hint">E-Mail-Adresse</string>
+    <string name="login_name_hint">Anzeigename</string>
+    <string name="login_continue_local">Lokales Profil speichern</string>
+</resources>

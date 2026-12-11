@@ -1,0 +1,14 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "auth": {
+    "providers": {
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Kriya: Automate Tasks",
+        "supportEmail": "sadhananabin@gmail.com"
+      }
+    }
+  }
+}

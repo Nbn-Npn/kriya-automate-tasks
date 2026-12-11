@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kriya: Automate Tasks</string>
+    <string name="accessibility_service_description">خدمة اختيارية لمشغّلات وإجراءات أتمتة الواجهة. معطّلة افتراضيًا ولا تُستخدم مطلقًا لقراءة الشاشة بالذكاء الاصطناعي.</string>
+
+    <!-- Navigation -->
+    <string name="nav_rules">القواعد</string>
+    <string name="nav_templates">القوالب</string>
+    <string name="nav_debugger">التتبّع</string>
+    <string name="nav_health">الصحة</string>
+
+    <!-- Rules Home -->
+    <string name="search_rules_hint">ابحث في القواعد…</string>
+    <string name="new_rule">قاعدة جديدة</string>
+    <string name="ai_assistant">مساعد الذكاء</string>
+    <string name="active_fibers_count">%1$d مسارات نشطة</string>
+    <string name="rules_enabled_count">%1$d مفعّلة</string>
+    <string name="empty_rules_title">لا توجد قواعد أتمتة بعد</string>
+    <string name="empty_rules_subtitle">أنشئ قاعدة من البداية، أو ثبّت قالبًا جاهزًا، أو صف هدفك في مساعد الذكاء.</string>
+    <string name="hold_to_delete">اضغط مطوّلًا للحذف</string>
+    <string name="hold_to_delete_keep_holding">استمر بالضغط…</string>
+
+    <!-- Language Selector -->
+    <string name="language_label">لغة التطبيق</string>
+    <string name="lang_system">افتراضي النظام</string>
+    <string name="lang_en">English</string>
+    <string name="lang_de">Deutsch</string>
+    <string name="lang_ar">العربية</string>
+    <string name="lang_he">עברית</string>
+
+    <!-- Editor Modes & Sections -->
+    <string name="mode_flowchart">المخطط</string>
+    <string name="mode_linear_card">البطاقات</string>
+    <string name="section_when_or">عندما (أو)</string>
+    <string name="section_only_if">فقط إذا</string>
+    <string name="section_then">عندها</string>
+
+    <!-- Editor Actions -->
+    <string name="add_trigger">إضافة مشغّل</string>
+    <string name="add_constraint">إضافة شرط</string>
+    <string name="add_action">إضافة إجراء</string>
+    <string name="test_rule">اختبار القاعدة</string>
+    <string name="test_step">اختبار</string>
+    <string name="undo">تراجع</string>
+    <string name="redo">إعادة</string>
+    <string name="save_rule">حفظ</string>
+    <string name="connect_port">ربط</string>
+    <string name="cancel_connect">إلغاء الربط</string>
+
+    <!-- State Restore & Branching -->
+    <string name="restore_on_deactivate">استعادة عند التعطيل</string>
+    <string name="restore_baseline_target">%1$s → %2$s</string>
+    <string name="branch_loop_card_title">%1$s (%2$d)</string>
+    <string name="jump_to_flowchart">فتح في المخطط</string>
+
+    <!-- Variable Scopes -->
+    <string name="variable_scope_step">خطوة</string>
+    <string name="variable_scope_rule">قاعدة</string>
+    <string name="variable_scope_global">عام</string>
+    <string name="variable_scope_system">النظام</string>
+
+    <!-- Collision Policies -->
+    <string name="collision_abort_new">إلغاء الجديد</string>
+    <string name="collision_abort_existing">إعادة تشغيل</string>
+    <string name="collision_run_both">تشغيل متوازٍ</string>
+
+    <!-- Block Picker -->
+    <string name="block_picker_title">إضافة كتلة</string>
+    <string name="search_blocks_hint">ابحث في +415 كتلة…</string>
+    <string name="all_categories">الكل</string>
+
+    <!-- Privilege & Power Tiers -->
+    <string name="privilege_stock">قياسي</string>
+    <string name="privilege_accessibility">إمكانية الوصول</string>
+    <string name="privilege_secure_settings">إعدادات آمنة</string>
+    <string name="privilege_shizuku">Shizuku</string>
+    <string name="privilege_root">جذر (Root)</string>
+    <string name="power_tier_1">المستوى 1 · صفري</string>
+    <string name="power_tier_2">المستوى 2 · منخفض</string>
+    <string name="power_tier_3">المستوى 3 · عالٍ</string>
+
+    <!-- AI Assistant Modal -->
+    <string name="ai_modal_title">مساعد التدفق بالذكاء</string>
+    <string name="ai_tab_goal">من هدف لقاعدة</string>
+    <string name="ai_tab_recipe">استيراد وصفة</string>
+    <string name="ai_prompt_hint">صف ما يجب أن يحدث عندما…</string>
+    <string name="ai_recipe_hint">الصق Tasker XML أو نص MacroDroid أو JSON…</string>
+    <string name="ai_compile_action">توليد المسودة</string>
+    <string name="ai_open_in_canvas">فتح في المخطط</string>
+    <string name="ai_backend_nano">Nano دون إنترنت</string>
+    <string name="ai_backend_local">نموذج محلي</string>
+    <string name="ai_backend_gemini">Gemini السحابي</string>
+    <string name="ai_model_routing_badge">Carbon (تخطيط) · Hydrogen (خطوات)</string>
+
+    <!-- Templates -->
+    <string name="templates_title">قوالب البداية</string>
+    <string name="search_templates_hint">ابحث في 56 قالبًا…</string>
+    <string name="install_template">تثبيت</string>
+    <string name="template_installed">مثبّت</string>
+    <string name="preflight_permissions">الأذونات المطلوبة</string>
+    <string name="preflight_placeholders">تخصيص قبل التفعيل</string>
+
+    <!-- Debugger / Trace -->
+    <string name="debugger_title">تتبّع التنفيذ</string>
+    <string name="clear_logs">مسح</string>
+    <string name="active_differentials_title">حالات الاستعادة النشطة</string>
+    <string name="no_active_differentials">لا توجد تغييرات حالة نشطة</string>
+    <string name="variables_inspector_title">المتغيّرات</string>
+    <string name="trace_logs_title">سجل أحداث المسار</string>
+    <string name="no_trace_events">شغّل قاعدة أو اختبرها لمعاينة تنفيذ المسار مباشرة.</string>
+    <string name="tap_to_jump_canvas">انقر لمعاينة الكتلة</string>
+
+    <!-- System & Privilege Health -->
+    <string name="health_title">صحة النظام والصلاحيات</string>
+    <string name="health_battery_opt">بطارية غير مقيّدة</string>
+    <string name="health_standby_bucket">فئة الاستعداد للتطبيق</string>
+    <string name="health_shizuku">صدفة Shizuku ADB</string>
+    <string name="health_secure_settings">WRITE_SECURE_SETTINGS</string>
+    <string name="health_accessibility">إمكانية الوصول الاختيارية</string>
+    <string name="health_restricted_settings_guide">إعدادات Android 13+ المقيّدة: معلومات التطبيق → ⋮ → السماح بالإعدادات المقيّدة</string>
+    <string name="health_android16_note">تُعطّل الحماية المتقدمة في Android 16 خطافات الرسائل والتحميل الجانبي المقيّدة بأمان مع بقاء القواعد المحلية نشطة.</string>
+    <string name="health_webhook_server">خادم Webhook المحلي (127.0.0.1:8765)</string>
+    <string name="health_ai_config">مزوّد الذكاء والمفاتيح</string>
+    <string name="health_status_ready">جاهز</string>
+    <string name="health_status_optional">اختياري</string>
+
+    <!-- Main Navigation -->
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_explore">استكشاف</string>
+    <string name="nav_widgets">الأدوات</string>
+    <string name="nav_profile">الملف</string>
+
+    <!-- Home Sections & Actions -->
+    <string name="home_running_tasks">المهام الجارية</string>
+    <string name="home_saved_tasks">المهام المحفوظة</string>
+    <string name="home_suggested_library">مقترحات من المكتبة</string>
+    <string name="home_no_running_tasks">لا توجد مهام قيد التشغيل حاليًا</string>
+    <string name="test_short">اختبار</string>
+    <string name="delete_short">حذف</string>
+
+    <!-- Floating Speed-Dial FAB -->
+    <string name="fab_ai_mode">مسار بالذكاء</string>
+    <string name="fab_manual_mode">مسار يدوي</string>
+    <string name="fab_import">استيراد وصفة</string>
+
+    <!-- Explore & Community Library -->
+    <string name="explore_title">استكشاف</string>
+    <string name="explore_tab_templates">القوالب</string>
+    <string name="explore_tab_community">المجتمع</string>
+    <string name="explore_tab_plugins">الإضافات</string>
+    <string name="cat_popular">الشائعة</string>
+    <string name="cat_trending">الرائجة</string>
+    <string name="preview_task">معاينة</string>
+    <string name="copy_to_my_tasks">نسخ إلى مهامي</string>
+    <string name="upload_flow">مشاركة مسار</string>
+    <string name="upload_flow_title">المشاركة مع المجتمع</string>
+    <string name="upload_flow_select_rule">اختر قاعدة للنشر</string>
+    <string name="upload_flow_author_hint">اسم الناشر (مثل @alex)</string>
+    <string name="upload_flow_publish">نشر</string>
+    <string name="star_count_fmt">%1$d</string>
+    <string name="plugin_install">تثبيت</string>
+    <string name="plugin_installed">مثبّت</string>
+    <string name="plugin_uninstall">إزالة</string>
+    <string name="plugin_blocks_count">%1$d كتل</string>
+
+    <!-- Widgets & Simple Scenes -->
+    <string name="widgets_title">الأدوات والمشاهد</string>
+    <string name="widgets_tab_home_widgets">أدوات الشاشة</string>
+    <string name="widgets_tab_scenes">مشاهد سريعة</string>
+    <string name="create_widget">إنشاء أداة</string>
+    <string name="create_scene">إنشاء مشهد</string>
+    <string name="widget_title_hint">اسم الأداة</string>
+    <string name="widget_link_rule">ربط بقاعدة</string>
+    <string name="widget_pin_home">تثبيت على الشاشة الرئيسية</string>
+    <string name="widget_pinned_toast">تمت إضافة الأداة إلى الشاشة الرئيسية</string>
+    <string name="widget_provider_description">أداة تشغيل أو تبديل بنقرة واحدة لأتمتة Kriya</string>
+    <string name="widget_pin_prompt_shown">أكّد «إضافة» في نافذة المشغّل (أو فعّل اختصارات الشاشة الرئيسية في معلومات التطبيق)</string>
+    <string name="widget_pinned_confirmed">تمت إضافة الأداة إلى الشاشة الرئيسية</string>
+    <string name="widget_pin_unsupported">يمنع المشغّل التثبيت المباشر. اضغط مطولاً على الشاشة الرئيسية واختر الأدوات المصغرة ثم اسحب Kriya.</string>
+    <string name="widget_edit_button">تصميم</string>
+    <string name="scene_title_hint">اسم المشهد (مثل وقت النوم)</string>
+    <string name="scene_preview_run">تشغيل المشهد</string>
+    <string name="scene_add_button">إضافة مشهد</string>
+    <string name="empty_widgets_hint">أنشئ أدوات سريعة لتشغيل أي قاعدة مباشرة من شاشتك الرئيسية.</string>
+    <string name="empty_scenes_hint">اجمع القواعد في مشاهد سريعة بنقرة واحدة مثل التركيز أو التنقل أو النوم.</string>
+
+    <!-- Profile & Settings -->
+    <string name="profile_title">الملف والإعدادات</string>
+    <string name="profile_section_appearance">المظهر واللغة</string>
+    <string name="profile_theme">سمة التطبيق</string>
+    <string name="theme_system">النظام</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
+    <string name="profile_section_diagnostics">التشخيص والحالة</string>
+    <string name="profile_open_trace">تتبّع التنفيذ والمتغيرات</string>
+    <string name="profile_open_access_control">الأذونات وصحة الصلاحيات</string>
+    <string name="profile_section_safety">الأمان والضوابط</string>
+    <string name="safety_max_loops">الحد الأقصى لتكرار الحلقات: %1$d</string>
+    <string name="safety_confirm_shell">التأكيد قبل تشغيل كتل Shell / ADB</string>
+    <string name="safety_ai_policy_lock">منع مسودات الذكاء من الإجراءات عالية الصلاحية</string>
+    <string name="profile_section_backup_auth">النسخ الاحتياطي والاستعادة</string>
+    <string name="backup_export_json">تصدير القواعد بصيغة JSON</string>
+    <string name="backup_import_json">استيراد القواعد من JSON</string>
+    <string name="backup_copied_toast">تم نسخ JSON الاحتياطي إلى الحافظة</string>
+    <string name="profile_section_about">حول التطبيق والمعلومات القانونية</string>
+    <string name="about_app">Automate Tasks · أتمتة محلية أولًا</string>
+    <string name="privacy_policy">سياسة الخصوصية</string>
+    <string name="open_source_licenses">تراخيص المصادر المفتوحة</string>
+    <string name="privacy_policy_body">تُحفظ جميع القواعد والمتغيرات وسجلات التنفيذ محليًا على جهازك. استخدام الذكاء السحابي أو المشاركة المجتمعية اختياري تمامًا وبموافقتك.</string>
+    <string name="licenses_body">مبني باستخدام Kotlin وJetpack Compose وMaterial 3 وAndroidX وKotlinx Serialization بموجب ترخيص Apache 2.0.</string>
+
+    <!-- Flowchart Block Config & Wire Editing -->
+    <string name="block_config_title">تهيئة الكتلة</string>
+    <string name="block_help_title">دليل الكتلة</string>
+    <string name="block_help_what_it_does">ماذا تفعل</string>
+    <string name="block_help_parameters">المعاملات</string>
+    <string name="block_help_setup_steps">خطوات الإعداد</string>
+    <string name="add_argument">إضافة معامل</string>
+    <string name="arg_key_hint">المفتاح (مثل url, message)</string>
+    <string name="arg_value_hint">القيمة أو {variable}</string>
+    <string name="delete_wire">حذف السلك</string>
+    <string name="drag_port_hint">اسحب من المنفذ لربط الكتل</string>
+    <string name="continue_on_error">المتابعة عند الخطأ</string>
+
+    <!-- Account & Cloud Database -->
+    <string name="profile_section_account">الحساب وقاعدة البيانات السحابية</string>
+    <string name="google_sign_in">المتابعة باستخدام Google</string>
+    <string name="google_sign_out">تسجيل الخروج</string>
+    <string name="google_signed_in_as">تم تسجيل الدخول باسم %1$s</string>
+    <string name="google_not_configured_hint">أضف app/google-services.json لتفعيل تسجيل الدخول عبر Google ومزامنة Cloud Firestore. تعمل قاعدة بيانات SQLite المحلية دون اتصال.</string>
+    <string name="google_web_client_id_hint">تجاوز معرّف عميل الويب (اختياري)</string>
+    <string name="cloud_sync_now">المزامنة مع السحابة</string>
+    <string name="cloud_syncing">جارٍ المزامنة…</string>
+    <string name="cloud_last_synced">آخر مزامنة: %1$s</string>
+    <string name="database_local_sqlite_ready">قاعدة SQLite المحلية: نشطة</string>
+    <string name="database_cloud_firestore_ready">Cloud Firestore: جاهز</string>
+
+    <!-- Categories, Flow Setup, Profile & Login -->
+    <string name="cat_all">الكل</string>
+    <string name="cat_productivity">الإنتاجية</string>
+    <string name="cat_smart_home">المنزل الذكي</string>
+    <string name="cat_social">التواصل</string>
+    <string name="cat_battery">البطارية</string>
+    <string name="cat_media">الوسائط</string>
+    <string name="flow_setup_title">أذونات التدفق والبيانات</string>
+    <string name="flow_setup_subtitle">راجع الأذونات المطلوبة ومعلمات الكتل قبل تفعيل هذا التدفق.</string>
+    <string name="flow_setup_permissions_needed">الأذونات المطلوبة</string>
+    <string name="flow_setup_data_needed">البيانات والمعلمات المطلوبة</string>
+    <string name="flow_setup_accept">موافقة وحفظ</string>
+    <string name="flow_setup_all_ready">جميع الأذونات المطلوبة جاهزة.</string>
+    <string name="flow_setup_grant_now">سماح</string>
+    <string name="profile_user_card_title">ملف المستخدم</string>
+    <string name="profile_guest_name">مستخدم محلي</string>
+    <string name="profile_guest_email">غير مسجل الدخول · اضغط لتسجيل الدخول</string>
+    <string name="profile_tier_free">مجاني</string>
+    <string name="profile_tier_premium">بريميوم</string>
+    <string name="profile_version_fmt">الإصدار %1$s</string>
+    <string name="login_page_title">تسجيل الدخول إلى Automate Tasks</string>
+    <string name="login_page_subtitle">زامن تدفقاتك وأدواتك وقوالب المجتمع عبر أجهزتك.</string>
+    <string name="login_email_hint">البريد الإلكتروني</string>
+    <string name="login_name_hint">الاسم المعروض</string>
+    <string name="login_continue_local">حفظ الملف المحلي</string>
+</resources>

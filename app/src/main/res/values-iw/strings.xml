@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kriya: Automate Tasks</string>
+    <string name="accessibility_service_description">שירות אופציונלי בהסכמה עבור טריגרים ופעולות ממשק. כבוי כברירת מחדל ולעולם לא משמש לסריקת מסך בידי בינה מלאכותית.</string>
+
+    <!-- Navigation -->
+    <string name="nav_rules">כללים</string>
+    <string name="nav_templates">תבניות</string>
+    <string name="nav_debugger">מעקב</string>
+    <string name="nav_health">תקינות</string>
+
+    <!-- Rules Home -->
+    <string name="search_rules_hint">חיפוש כללים…</string>
+    <string name="new_rule">כלל חדש</string>
+    <string name="ai_assistant">עוזר AI</string>
+    <string name="active_fibers_count">%1$d סיבים פעילים</string>
+    <string name="rules_enabled_count">%1$d פעילים</string>
+    <string name="empty_rules_title">אין עדיין כללי אוטומציה</string>
+    <string name="empty_rules_subtitle">צרו כלל מאפס, התקינו תבנית מוכנה או תארו מטרה בעוזר AI.</string>
+    <string name="hold_to_delete">החזיקו למחיקה</string>
+    <string name="hold_to_delete_keep_holding">המשיכו להחזיק…</string>
+
+    <!-- Language Selector -->
+    <string name="language_label">שפת האפליקציה</string>
+    <string name="lang_system">ברירת מחדל של המערכת</string>
+    <string name="lang_en">English</string>
+    <string name="lang_de">Deutsch</string>
+    <string name="lang_ar">العربية</string>
+    <string name="lang_he">עברית</string>
+
+    <!-- Editor Modes & Sections -->
+    <string name="mode_flowchart">תרשים זרימה</string>
+    <string name="mode_linear_card">כרטיסים</string>
+    <string name="section_when_or">כאשר (או)</string>
+    <string name="section_only_if">רק אם</string>
+    <string name="section_then">אז</string>
+
+    <!-- Editor Actions -->
+    <string name="add_trigger">הוספת טריגר</string>
+    <string name="add_constraint">הוספת תנאי</string>
+    <string name="add_action">הוספת פעולה</string>
+    <string name="test_rule">בדיקת כלל</string>
+    <string name="test_step">בדיקה</string>
+    <string name="undo">ביטול</string>
+    <string name="redo">ביצוע מחדש</string>
+    <string name="save_rule">שמירה</string>
+    <string name="connect_port">חיבור</string>
+    <string name="cancel_connect">ביטול חיבור</string>
+
+    <!-- State Restore & Branching -->
+    <string name="restore_on_deactivate">שחזור בעת השבתה</string>
+    <string name="restore_baseline_target">%1$s → %2$s</string>
+    <string name="branch_loop_card_title">%1$s (%2$d)</string>
+    <string name="jump_to_flowchart">פתיחה בתרשים</string>
+
+    <!-- Variable Scopes -->
+    <string name="variable_scope_step">שלב</string>
+    <string name="variable_scope_rule">כלל</string>
+    <string name="variable_scope_global">גלובלי</string>
+    <string name="variable_scope_system">מערכת</string>
+
+    <!-- Collision Policies -->
+    <string name="collision_abort_new">ביטול חדש</string>
+    <string name="collision_abort_existing">הפעלה מחדש</string>
+    <string name="collision_run_both">הרצה במקביל</string>
+
+    <!-- Block Picker -->
+    <string name="block_picker_title">הוספת בלוק</string>
+    <string name="search_blocks_hint">חיפוש ב-415+ בלוקים…</string>
+    <string name="all_categories">הכול</string>
+
+    <!-- Privilege & Power Tiers -->
+    <string name="privilege_stock">רגיל</string>
+    <string name="privilege_accessibility">נגישות</string>
+    <string name="privilege_secure_settings">הגדרות מאובטחות</string>
+    <string name="privilege_shizuku">Shizuku</string>
+    <string name="privilege_root">שורש (Root)</string>
+    <string name="power_tier_1">רמה 1 · אפס</string>
+    <string name="power_tier_2">רמה 2 · נמוכה</string>
+    <string name="power_tier_3">רמה 3 · גבוהה</string>
+
+    <!-- AI Assistant Modal -->
+    <string name="ai_modal_title">עוזר הזרימה AI</string>
+    <string name="ai_tab_goal">ממטרה לכלל</string>
+    <string name="ai_tab_recipe">ייבוא מתכון</string>
+    <string name="ai_prompt_hint">תארו מה אמור לקרות כאשר…</string>
+    <string name="ai_recipe_hint">הדביקו Tasker XML, טקסט MacroDroid או JSON…</string>
+    <string name="ai_compile_action">בניית טיוטה</string>
+    <string name="ai_open_in_canvas">פתיחה בלוח</string>
+    <string name="ai_backend_nano">Nano אופליין</string>
+    <string name="ai_backend_local">מודל מקומי</string>
+    <string name="ai_backend_gemini">Gemini בענן</string>
+    <string name="ai_model_routing_badge">Carbon (תכנון) · Hydrogen (שלבים)</string>
+
+    <!-- Templates -->
+    <string name="templates_title">תבניות פתיחה</string>
+    <string name="search_templates_hint">חיפוש ב-56 תבניות…</string>
+    <string name="install_template">התקנה</string>
+    <string name="template_installed">הותקן</string>
+    <string name="preflight_permissions">הרשאות נדרשות</string>
+    <string name="preflight_placeholders">התאמה לפני הפעלה</string>
+
+    <!-- Debugger / Trace -->
+    <string name="debugger_title">מעקב ביצוע</string>
+    <string name="clear_logs">ניקוי</string>
+    <string name="active_differentials_title">שחזורי מצב פעילים</string>
+    <string name="no_active_differentials">אין שינויי מצב פעילים</string>
+    <string name="variables_inspector_title">משתנים</string>
+    <string name="trace_logs_title">יומן אירועי סיבים</string>
+    <string name="no_trace_events">הריצו או בדקו כלל כדי לצפות בביצוע הסיבים בזמן אמת.</string>
+    <string name="tap_to_jump_canvas">הקישו למעבר לבלוק</string>
+
+    <!-- System & Privilege Health -->
+    <string name="health_title">תקינות מערכת והרשאות</string>
+    <string name="health_battery_opt">סוללה ללא הגבלה</string>
+    <string name="health_standby_bucket">קבוצת המתנה של אפליקציה</string>
+    <string name="health_shizuku">מעטפת Shizuku ADB</string>
+    <string name="health_secure_settings">WRITE_SECURE_SETTINGS</string>
+    <string name="health_accessibility">נגישות בהסכמה</string>
+    <string name="health_restricted_settings_guide">הגדרות מוגבלות ב-Android 13+: פרטי אפליקציה → ⋮ → אפשר הגדרות מוגבלות</string>
+    <string name="health_android16_note">ההגנה המתקדמת של Android 16 משביתה בבטחה גישות SMS או התקנות חיצוניות מורשות, תוך שמירה על פעילות הכללים המקומיים.</string>
+    <string name="health_webhook_server">שרת Webhook מקומי (127.0.0.1:8765)</string>
+    <string name="health_ai_config">ספק AI ומפתחות</string>
+    <string name="health_status_ready">מוכן</string>
+    <string name="health_status_optional">אופציונלי</string>
+
+    <!-- Main Navigation -->
+    <string name="nav_home">בית</string>
+    <string name="nav_explore">גילוי</string>
+    <string name="nav_widgets">ווידג׳טים</string>
+    <string name="nav_profile">פרופיל</string>
+
+    <!-- Home Sections & Actions -->
+    <string name="home_running_tasks">משימות פעילות</string>
+    <string name="home_saved_tasks">משימות שמורות</string>
+    <string name="home_suggested_library">הצעות מהספרייה</string>
+    <string name="home_no_running_tasks">אין משימות שרצות כרגע</string>
+    <string name="test_short">בדיקה</string>
+    <string name="delete_short">מחיקה</string>
+
+    <!-- Floating Speed-Dial FAB -->
+    <string name="fab_ai_mode">זרימת AI</string>
+    <string name="fab_manual_mode">זרימה ידנית</string>
+    <string name="fab_import">ייבוא מתכון</string>
+
+    <!-- Explore & Community Library -->
+    <string name="explore_title">גילוי</string>
+    <string name="explore_tab_templates">תבניות</string>
+    <string name="explore_tab_community">קהילה</string>
+    <string name="explore_tab_plugins">תוספים</string>
+    <string name="cat_popular">פופולרי</string>
+    <string name="cat_trending">במגמה</string>
+    <string name="preview_task">תצוגה מקדימה</string>
+    <string name="copy_to_my_tasks">העתקה למשימות שלי</string>
+    <string name="upload_flow">שיתוף זרימה</string>
+    <string name="upload_flow_title">שיתוף עם הקהילה</string>
+    <string name="upload_flow_select_rule">בחרו כלל לפרסום</string>
+    <string name="upload_flow_author_hint">כינוי יוצר (למשל @alex)</string>
+    <string name="upload_flow_publish">פרסום</string>
+    <string name="star_count_fmt">%1$d</string>
+    <string name="plugin_install">התקנה</string>
+    <string name="plugin_installed">מותקן</string>
+    <string name="plugin_uninstall">הסרה</string>
+    <string name="plugin_blocks_count">%1$d בלוקים</string>
+
+    <!-- Widgets & Simple Scenes -->
+    <string name="widgets_title">ווידג׳טים וסצנות</string>
+    <string name="widgets_tab_home_widgets">ווידג׳טים לבית</string>
+    <string name="widgets_tab_scenes">סצנות מהירות</string>
+    <string name="create_widget">יצירת ווידג׳ט</string>
+    <string name="create_scene">יצירת סצנה</string>
+    <string name="widget_title_hint">כותרת הווידג׳ט</string>
+    <string name="widget_link_rule">קישור לכלל</string>
+    <string name="widget_pin_home">הצמדה למסך הבית</string>
+    <string name="widget_pinned_toast">הווידג׳ט נוסף למסך הבית</string>
+    <string name="widget_provider_description">ווידג׳ט הפעלה או החלפת מצב בלחיצה אחת עבור אוטומציות Kriya</string>
+    <string name="widget_pin_prompt_shown">אשר ״הוספה״ בחלונית מסך הבית (או אפשר קיצורי מסך בית בפרטי האפליקציה)</string>
+    <string name="widget_pinned_confirmed">הווידג׳ט נוסף למסך הבית</string>
+    <string name="widget_pin_unsupported">המשגר חסם הצמדה ישירה. לחץ לחיצה ארוכה על מסך הבית, בחר בווידג׳טים וגרור את Kriya.</string>
+    <string name="widget_edit_button">עיצוב</string>
+    <string name="scene_title_hint">שם הסצנה (למשל לילה טוב)</string>
+    <string name="scene_preview_run">הרצת סצנה</string>
+    <string name="scene_add_button">הוספת סצנה</string>
+    <string name="empty_widgets_hint">צרו ווידג׳טים מהירים להפעלת כל כלל ישירות ממסך הבית.</string>
+    <string name="empty_scenes_hint">אגדו כללים לסצנות מהירות בלחיצה אחת כמו מיקוד, נסיעה או שינה.</string>
+
+    <!-- Profile & Settings -->
+    <string name="profile_title">פרופיל והגדרות</string>
+    <string name="profile_section_appearance">תצוגה ושפה</string>
+    <string name="profile_theme">ערכת נושא</string>
+    <string name="theme_system">מערכת</string>
+    <string name="theme_light">בהיר</string>
+    <string name="theme_dark">כהה</string>
+    <string name="profile_section_diagnostics">מעקב ובקרת תקינות</string>
+    <string name="profile_open_trace">מעקב ביצוע ומשתנים</string>
+    <string name="profile_open_access_control">הרשאות ותקינות מערכת</string>
+    <string name="profile_section_safety">בטיחות ומגבלות</string>
+    <string name="safety_max_loops">מקסימום חזרות בלולאה: %1$d</string>
+    <string name="safety_confirm_shell">אישור לפני הרצת בלוקי Shell / ADB</string>
+    <string name="safety_ai_policy_lock">נעילת טיוטות AI מפני פעולות מורשות</string>
+    <string name="profile_section_backup_auth">גיבוי ושחזור</string>
+    <string name="backup_export_json">ייצוא כללים כ-JSON</string>
+    <string name="backup_import_json">ייבוא כללים מ-JSON</string>
+    <string name="backup_copied_toast">גיבוי ה-JSON הועתק ללוח</string>
+    <string name="profile_section_about">אודות ומידע משפטי</string>
+    <string name="about_app">Automate Tasks · אוטומציה מקומית תחילה</string>
+    <string name="privacy_policy">מדיניות פרטיות</string>
+    <string name="open_source_licenses">רישיונות קוד פתוח</string>
+    <string name="privacy_policy_body">כל הכללים, המשתנים ויומני הביצוע נשמרים מקומית במכשירך. שימוש ב-AI בענן או שיתוף בקהילה הם אופציונליים ובהסכמה בלבד.</string>
+    <string name="licenses_body">נבנה באמצעות Kotlin, Jetpack Compose, Material 3, AndroidX ו-Kotlinx Serialization תחת רישיון Apache 2.0.</string>
+
+    <!-- Flowchart Block Config & Wire Editing -->
+    <string name="block_config_title">הגדרת בלוק</string>
+    <string name="block_help_title">מדריך בלוק</string>
+    <string name="block_help_what_it_does">מה הבלוק עושה</string>
+    <string name="block_help_parameters">פרמטרים</string>
+    <string name="block_help_setup_steps">שלבי הגדרה</string>
+    <string name="add_argument">הוספת פרמטר</string>
+    <string name="arg_key_hint">מפתח (למשל url, message)</string>
+    <string name="arg_value_hint">ערך או {variable}</string>
+    <string name="delete_wire">מחיקת חיבור</string>
+    <string name="drag_port_hint">גררו מיציאה כדי לחבר בלוקים</string>
+    <string name="continue_on_error">המשך בעת שגיאה</string>
+
+    <!-- Account & Cloud Database -->
+    <string name="profile_section_account">חשבון ומסד נתונים בענן</string>
+    <string name="google_sign_in">המשך עם Google</string>
+    <string name="google_sign_out">התנתקות</string>
+    <string name="google_signed_in_as">מחובר בתור %1$s</string>
+    <string name="google_not_configured_hint">הוסיפו את app/google-services.json כדי להפעיל התחברות עם Google וסנכרון Cloud Firestore. מסד הנתונים המקומי SQLite פועל גם במצב לא מקוון.</string>
+    <string name="google_web_client_id_hint">עקיפת מזהה לקוח אינטרנט (אופציונלי)</string>
+    <string name="cloud_sync_now">סנכרן לענן</string>
+    <string name="cloud_syncing">מסנכרן…</string>
+    <string name="cloud_last_synced">סנכרון אחרון: %1$s</string>
+    <string name="database_local_sqlite_ready">מסד SQLite מקומי: פעיל</string>
+    <string name="database_cloud_firestore_ready">Cloud Firestore: מוכן</string>
+
+    <!-- Categories, Flow Setup, Profile & Login -->
+    <string name="cat_all">הכל</string>
+    <string name="cat_productivity">פרודוקטיביות</string>
+    <string name="cat_smart_home">בית חכם</string>
+    <string name="cat_social">חברתי</string>
+    <string name="cat_battery">סוללה</string>
+    <string name="cat_media">מדיה</string>
+    <string name="flow_setup_title">הרשאות ונתוני זרימה</string>
+    <string name="flow_setup_subtitle">בדוק את ההרשאות והפרמטרים הנדרשים לפני הפעלת הזרימה.</string>
+    <string name="flow_setup_permissions_needed">הרשאות נדרשות</string>
+    <string name="flow_setup_data_needed">נתונים ופרמטרים נדרשים</string>
+    <string name="flow_setup_accept">אשר ושמור</string>
+    <string name="flow_setup_all_ready">כל ההרשאות הנדרשות מוכנות.</string>
+    <string name="flow_setup_grant_now">אפשר</string>
+    <string name="profile_user_card_title">פרופיל משתמש</string>
+    <string name="profile_guest_name">משתמש מקומי</string>
+    <string name="profile_guest_email">לא מחובר · הקש להתחברות</string>
+    <string name="profile_tier_free">חינמי</string>
+    <string name="profile_tier_premium">פרימיום</string>
+    <string name="profile_version_fmt">גרסה %1$s</string>
+    <string name="login_page_title">התחברות אל Automate Tasks</string>
+    <string name="login_page_subtitle">סנכרן זרימות, ווידג׳טים ותבניות קהילה בין מכשירים.</string>
+    <string name="login_email_hint">כתובת אימייל</string>
+    <string name="login_name_hint">שם תצוגה</string>
+    <string name="login_continue_local">שמור פרופיל מקומי</string>
+</resources>

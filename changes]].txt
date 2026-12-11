@@ -1,0 +1,11 @@
+okay first ui changes. 
+- change rules page to home page,
+   - then put running tasks, saved tasks on the home menu with some suggested task from the libraries as well,
+   - replace the hold to delete and test with small icon button somewhere
+   - there put the + button as a floating button on bottom right just above the bottom navbar. when + is clicked expand it vertically to let user choose ai mode, manual mode or import (in icons form); this button floats on all pages of bottom nav bar
+   - change the health to profile and put settings like theme, language, access control setting,safety settings, backup/auth settings etc. along with about,privacy polic, licenses etc. there, put the trace in the profile window as well.
+   - change templates page to explore and put templates as well as library there and let user upload thier custom flows to the library as well for others to copy. let user preview the tasks from templates and let user star/like the templates as well and add two categories popular and trending.
+   - add a new menu to create home widgets or scenes as in tasker app but simple ui.
+   - in the flow chart mode let user drag the connection lines themselves, delete the lines, make new ones, also when a block is selected open a window to configure the blocks this configuration window is the main window to determine the parameters, arguments, and for all the block have a ? button to teach user how to use the block what each configuration parameters means and how to set it up.
+   - and add features to connect to other apps like instagram, slack, discord, it can be added as extra plugin for user to dowload so they can automate tasks on top of othe apps as well.
+   - also i just the UI of IFTTT app they have made flashcard for the tasks for users to understand it just the title, icons corresponding to that task in big fonts keeping it simpler yet attention grabbing. 
